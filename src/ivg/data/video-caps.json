@@ -1,0 +1,1522 @@
+{
+ "generated_at": "2026-12-12T18:12:25+08:00",
+ "data": [
+  {
+   "id": "2.5flash-d",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": false,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": false,
+    "object": false,
+    "upload": false
+   },
+   "rules": [
+    "参考图、参考视频、参考音频合计最多 20 个（图最多 10、视频最多 5、音频最多 5）。"
+   ]
+  },
+  {
+   "id": "gemini-omni-1.2-flash",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "resolutions": [
+    "720p",
+    "1080p",
+    "4k"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "1920x1080",
+    "1080x1920",
+    "3840x2160",
+    "2160x3840"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 3
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": null,
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": false
+   },
+   "rules": []
+  },
+  {
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "3:2",
+    "2:3",
+    "21:9",
+    "5:2"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "1920x1080",
+    "1080x1920",
+    "720x720",
+    "1080x1080",
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 14
+    },
+    "reference_video": null,
+    "reference_video_needs_image": false,
+    "reference_audio": null,
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": false
+   },
+   "id": "grok-imagine-video-1.5",
+   "object": "video.model",
+   "rules": [
+    "首帧、参考图不能同时提交。",
+    "1080p 档的实际像素随画幅变化，请以任务结果为准。"
+   ]
+  },
+  {
+   "id": "happywan",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45
+   ],
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "1920x1080",
+    "1080x1920",
+    "720x720",
+    "1080x1080",
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 50
+    },
+    "reference_video": null,
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": true,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "首帧 / 首尾帧不能与参考图、参考音频同时使用。",
+    "参考音频要配至少 1 张参考图。",
+    "不收参考视频（本线路只按输出秒数计费）。",
+    "参考素材合计最多 50 个。"
+   ]
+  },
+  {
+   "id": "JM-seedance-2.5-1080p",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "1080p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "sizes": [
+    "1920x1080",
+    "1080x1920",
+    "1080x1080"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": null,
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "参考图、参考音频合计最多 30 个（图最多 30、音频最多 10），不收参考视频。",
+    "首帧，或首帧 + 尾帧（各 1 张），不能和参考图、参考视频、参考音频同用；带首帧时画幅跟随首帧图片（12-08 起）。",
+    "上传的素材要在提示词里用 @image1、@video1、@audio1 引用。"
+   ]
+  },
+  {
+   "id": "JM-seedance-2.5-480p-满参",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "480p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "sizes": [
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "参考图、参考视频、参考音频合计最多 30 个（图最多 30、视频最多 10、音频最多 10）。",
+    "首帧，或首帧 + 尾帧（各 1 张），不能和参考图、参考视频、参考音频同用；带首帧时画幅跟随首帧图片（12-08 起）。",
+    "上传的素材要在提示词里用 @image1、@video1、@audio1 引用。"
+   ]
+  },
+  {
+   "id": "JM-seedance-2.5-720p",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": null,
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "参考图、参考音频合计最多 30 个（图最多 30、音频最多 10），不收参考视频。",
+    "首帧，或首帧 + 尾帧（各 1 张），不能和参考图、参考视频、参考音频同用；带首帧时画幅跟随首帧图片（12-08 起）。",
+    "上传的素材要在提示词里用 @image1、@video1、@audio1 引用。"
+   ]
+  },
+  {
+   "id": "JM-seedance-2.5-720p-满参",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "参考图、参考视频、参考音频合计最多 30 个（图最多 30、视频最多 10、音频最多 10）。",
+    "首帧，或首帧 + 尾帧（各 1 张），不能和参考图、参考视频、参考音频同用；带首帧时画幅跟随首帧图片（12-08 起）。",
+    "上传的素材要在提示词里用 @image1、@video1、@audio1 引用。"
+   ]
+  },
+  {
+   "id": "JM-seedance-2.5-flash-480p-满参",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "480p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "sizes": [
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "参考图、参考视频、参考音频合计最多 20 个（图最多 10、视频最多 5、音频最多 5）。",
+    "首帧，或首帧 + 尾帧（各 1 张），不能和参考图、参考视频、参考音频同用；带首帧时画幅跟随首帧图片（12-08 起）。",
+    "上传的素材要在提示词里用 @image1、@video1、@audio1 引用。"
+   ]
+  },
+  {
+   "id": "JM-seedance-2.5-flash-720p-满参",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "参考图、参考视频、参考音频合计最多 20 个（图最多 10、视频最多 5、音频最多 5）。",
+    "首帧，或首帧 + 尾帧（各 1 张），不能和参考图、参考视频、参考音频同用；带首帧时画幅跟随首帧图片（12-08 起）。",
+    "上传的素材要在提示词里用 @image1、@video1、@audio1 引用。"
+   ]
+  },
+  {
+   "id": "kling-v4.0",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    5,
+    6
+   ],
+   "resolutions": [
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720"
+   ],
+   "generate_audio": [
+    true,
+    false
+   ],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": null,
+    "reference_video_needs_image": false,
+    "reference_audio": null,
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "常规模板 5 秒；带 1–10 张普通参考图做融合时为 6 秒。"
+   ]
+  },
+  {
+   "id": "kling-v4.0-flash",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    5,
+    10,
+    11
+   ],
+   "resolutions": [
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720"
+   ],
+   "generate_audio": [
+    true,
+    false
+   ],
+   "media": {
+    "first_frame": true,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": null,
+    "reference_video_needs_image": false,
+    "reference_audio": null,
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "常规模板 5 或 10 秒；带 1–10 张普通参考图做融合时为 11 秒。融合模式保留原声，省略 generate_audio。"
+   ]
+  },
+  {
+   "id": "MiniMax-H3",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    20,
+    30
+   ],
+   "resolutions": [
+    "768p",
+    "672p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "sizes": [],
+   "generate_audio": [],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": true,
+    "reference_image": {
+     "min": 1,
+     "max": 9
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 3
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 3
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": false
+   },
+   "rules": [
+    "时长 2–15 秒用 768p；20 或 30 秒用 672p。",
+    "超过 8 秒只能用 16:9 或 9:16。",
+    "首尾帧只用于 2–8 秒，不能和普通参考素材混用；必须带尾帧，可以只带尾帧，不能只带首帧。",
+    "普通参考图：2–8 秒最多 8 张，9–15 秒最多 7 张，20 或 30 秒最多 9 张。参考视频、参考音频各最多 3 段，素材合计最多 12 项。"
+   ]
+  },
+  {
+   "id": "seedance-2.5-flash-line-a",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "480p",
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9",
+    "adaptive"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720",
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [
+    true,
+    false
+   ],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "使用首帧或首尾帧时，画幅跟随首帧。"
+   ]
+  },
+  {
+   "id": "seedance-2.5-flash-line-b",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "480p",
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9",
+    "adaptive"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720",
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": false,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 5
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": false,
+    "object": false,
+    "upload": false
+   },
+   "rules": [
+    "自适应画幅仅限 720p，其他画质请选择固定画幅。参考视频单段 2–30 秒，合计不超过 30 秒。参考图默认启用人脸预处理，可能改变局部布局。",
+    "仅支持普通参考素材，不支持指定首尾帧和音效开关。参考图、视频和音频不另收费。"
+   ]
+  },
+  {
+   "id": "seedance-2.5-line-a",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "480p",
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9",
+    "adaptive"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720",
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [
+    true,
+    false
+   ],
+   "media": {
+    "first_frame": true,
+    "last_frame": true,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": true,
+    "object": true,
+    "upload": true
+   },
+   "rules": [
+    "使用首帧或首尾帧时，画幅跟随首帧。"
+   ]
+  },
+  {
+   "id": "seedance-2.5-line-b",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p",
+    "4k"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9",
+    "adaptive"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "1920x1080",
+    "1080x1920",
+    "720x720",
+    "1080x1080",
+    "854x480",
+    "480x854",
+    "3840x2160",
+    "2160x3840"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": false,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": false,
+    "object": false,
+    "upload": false
+   },
+   "rules": [
+    "自适应画幅仅限 720p，其他画质请选择固定画幅。参考视频单段 2–30 秒，合计不超过 30 秒。参考图默认启用人脸预处理，可能改变局部布局。",
+    "仅支持普通参考素材，不支持指定首尾帧和音效开关。参考图、视频和音频不另收费。"
+   ]
+  },
+  {
+   "id": "seedance-2.5-line-e",
+   "object": "video.model",
+   "text_to_video": false,
+   "needs": "reference_image",
+   "durations": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "480p",
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9"
+   ],
+   "sizes": [],
+   "generate_audio": [],
+   "media": {
+    "first_frame": false,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video_needs_image": true,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": true,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": false,
+    "object": false,
+    "upload": false
+   },
+   "rules": [
+    "每段参考视频宽 × 高至少 407,696 像素。"
+   ]
+  },
+  {
+   "id": "seedance-2.5-line-w",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "resolutions": [
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "720x720"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": false,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": false,
+    "object": false,
+    "upload": false
+   },
+   "rules": [
+    "参考图、参考视频、参考音频合计最多 30 个（图最多 30、视频最多 10、音频最多 10）。"
+   ]
+  },
+  {
+   "id": "seedance-2.5-line-y",
+   "object": "video.model",
+   "text_to_video": true,
+   "needs": null,
+   "durations": [
+    30
+   ],
+   "resolutions": [
+    "480p",
+    "720p"
+   ],
+   "aspect_ratios": [
+    "16:9",
+    "9:16"
+   ],
+   "sizes": [
+    "1280x720",
+    "720x1280",
+    "854x480",
+    "480x854"
+   ],
+   "generate_audio": [],
+   "media": {
+    "first_frame": false,
+    "last_frame": false,
+    "last_frame_alone": false,
+    "reference_image": {
+     "min": 1,
+     "max": 30
+    },
+    "reference_video": null,
+    "reference_video_needs_image": false,
+    "reference_audio": {
+     "min": 1,
+     "max": 10
+    },
+    "reference_audio_needs_image": false,
+    "motion_control": false
+   },
+   "input_reference": {
+    "url": false,
+    "object": false,
+    "upload": false
+   },
+   "rules": [
+    "固定 30 秒，按条计费（时长不乘单价）。",
+    "参考素材合计最多 40 个（参考图 30、参考音频 10）。",
+    "不收参考视频，不支持首帧 / 尾帧。"
+   ]
+  }
+ ]
+}

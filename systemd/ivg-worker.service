@@ -1,0 +1,13 @@
+[Unit]
+Description=ivg worker: checks running image/video jobs and saves results before providers delete them
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/ivg worker
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

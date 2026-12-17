@@ -1,0 +1,3574 @@
+{
+ "auto_groups": [
+  "GPT生图福利分组",
+  "default",
+  "gptpro语言模型分组",
+  "香蕉谷歌生图分组",
+  "即梦反官链",
+  "seedance视频分组",
+  "视频分组",
+  "grok视频生图分组",
+  "seedance视频特惠分组（随时死）",
+  "Midjourney 生图专属组",
+  "阿里视频官方",
+  "Seedream 生图专属组",
+  "可灵生图专属组"
+ ],
+ "group_ratio": {
+  "2.52.6模型分组": 1,
+  "GPT 2.6 五档全参分组": 1,
+  "GPT生图福利分组": 0.8,
+  "Midjourney 生图专属组": 1,
+  "Seedream 生图专属组": 1,
+  "adobe2全质量专属分组": 1,
+  "adobe中质量2k分组": 1,
+  "adobe中质量专属分组": 1,
+  "default": 1,
+  "gemini生图稳定分组": 1,
+  "gptpro语言模型分组": 0.2,
+  "grok视频生图分组": 1,
+  "seedance视频分组": 1,
+  "seedance视频特惠分组（随时死）": 1,
+  "即梦反官链": 1,
+  "可灵生图专属组": 1,
+  "混组": 1,
+  "视频分组": 1,
+  "阿里视频官方": 1,
+  "香蕉谷歌生图分组": 1
+ },
+ "pricing_version": "a42d372ccf0b5dd13ecf71203521f9d2",
+ "data": [
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "grok-video-compat",
+     "plugin_name": "Grok Imagine Video",
+     "icon": "Grok",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.055) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.070) : tier(\"1080p\", u(\"seconds\") * 0.178)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p",
+        "1080p"
+       ]
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second"
+      }
+     }
+    }
+   ],
+   "model_name": "grok-imagine-video-1.5",
+   "description": "4–15 秒 · 480p / 720p / 1080p · 按秒计费",
+   "icon": "Grok",
+   "tags": "视频",
+   "vendor_id": 3,
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.055,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "grok视频生图分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video",
+    "video-generation"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.055) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.070) : tier(\"1080p\", u(\"seconds\") * 0.178)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p",
+      "1080p"
+     ]
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second"
+    }
+   },
+   "pricing_version": "5a90f2b86c08bd983a9a2e6d66c255f4eaef9c4bc934386d2b6ae84ef0ff1f1f"
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"request\", 2.50)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "2.5flash-d",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"request\", 2.50)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.15) : tier(\"720p\", u(\"seconds\") * 0.17)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        },
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 4秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "seedance-2.5-flash-line-b",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.15) : tier(\"720p\", u(\"seconds\") * 0.17)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      },
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 4秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"1080p\", u(\"seconds\") * 1.07)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "1080p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "1080p": {
+         "en": "1080p",
+         "zh": "1080p 全高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "1080p · 4秒",
+       "facts": {
+        "resolution": "1080p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "1080p · 30秒",
+       "facts": {
+        "resolution": "1080p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "JM-seedance-2.5-1080p",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "即梦反官链"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"1080p\", u(\"seconds\") * 1.07)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "1080p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "1080p": {
+       "en": "1080p",
+       "zh": "1080p 全高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "1080p · 4秒",
+     "facts": {
+      "resolution": "1080p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "1080p · 30秒",
+     "facts": {
+      "resolution": "1080p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"480p\", u(\"seconds\") * 0.135)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 4秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "JM-seedance-2.5-flash-480p-满参",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "即梦反官链"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"480p\", u(\"seconds\") * 0.135)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 4秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "group_model_prices": {
+    "GPT生图福利分组": 0.008
+   },
+   "model_name": "gpt-image-2.6-sunburst-1k",
+   "vendor_id": 3,
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.025,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "GPT生图福利分组"
+   ],
+   "supported_endpoint_types": [
+    "image-generation",
+    "openai"
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", 2.00) : tier(\"720p\", 3.00)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        },
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 5秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "720p · 5秒 · 默认",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "seedance-2.5-line-e",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频特惠分组（随时死）"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", 2.00) : tier(\"720p\", 3.00)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      },
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 5秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "720p · 5秒 · 默认",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.125) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.23) : tier(\"1080p\", u(\"seconds\") * 0.44)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p",
+        "1080p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "1080p": {
+         "en": "1080p",
+         "zh": "1080p 全高清"
+        },
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        },
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 4秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "480p · 45秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 45
+       }
+      },
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 45秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 45
+       }
+      },
+      {
+       "label": "1080p · 4秒",
+       "facts": {
+        "resolution": "1080p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "1080p · 45秒",
+       "facts": {
+        "resolution": "1080p",
+        "seconds": 45
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "happywan",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "阿里视频官方"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.125) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.23) : tier(\"1080p\", u(\"seconds\") * 0.44)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p",
+      "1080p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "1080p": {
+       "en": "1080p",
+       "zh": "1080p 全高清"
+      },
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      },
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 4秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "480p · 45秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 45
+     }
+    },
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 45秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 45
+     }
+    },
+    {
+     "label": "1080p · 4秒",
+     "facts": {
+      "resolution": "1080p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "1080p · 45秒",
+     "facts": {
+      "resolution": "1080p",
+      "seconds": 45
+     }
+    }
+   ]
+  },
+  {
+   "group_quality_prices": {
+    "香蕉谷歌生图分组": {
+     "default": 0.06
+    }
+   },
+   "group_model_prices": {
+    "香蕉谷歌生图分组": 0.06
+   },
+   "model_name": "gemini-nano-banana-3",
+   "vendor_id": 4,
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.06,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "香蕉谷歌生图分组"
+   ],
+   "supported_endpoint_types": [
+    "gemini",
+    "openai"
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"720p\", u(\"seconds\") * 0.33)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "JM-seedance-2.5-720p",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "即梦反官链"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"720p\", u(\"seconds\") * 0.33)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "kling-video",
+     "plugin_name": "Kling Video",
+     "icon": "Kling.Color",
+     "billing_expr": "tier(\"request\", 0.08)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "aspect_ratio": {
+       "enum": [
+        "16:9",
+        "9:16",
+        "1:1"
+       ],
+       "description": {
+        "en": "Video aspect ratio",
+        "zh": "视频画幅"
+       }
+      },
+      "audio_mode": {
+       "enum": [
+        "generated",
+        "silent",
+        "native",
+        "reference",
+        "muted"
+       ],
+       "description": {
+        "en": "Video audio mode",
+        "zh": "视频音频方式"
+       }
+      },
+      "input_images": {
+       "type": "number",
+       "unit": "count",
+       "description": {
+        "en": "Reference image unit price",
+        "zh": "参考图单价"
+       }
+      },
+      "mode": {
+       "enum": [
+        "text",
+        "image",
+        "keyframes",
+        "omni",
+        "motion"
+       ],
+       "description": {
+        "en": "Video reference mode",
+        "zh": "视频参考方式"
+       }
+      },
+      "orientation": {
+       "enum": [
+        "none",
+        "FULL",
+        "HALF"
+       ],
+       "description": {
+        "en": "Motion reference orientation",
+        "zh": "动作参考方向"
+       }
+      },
+      "resolution": {
+       "enum": [
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成单价"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "文生 · 5秒 · 16:9 · 音频开",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "generated",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "文生 · 5秒 · 16:9 · 音频关",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "silent",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "首帧 · 5秒 · 16:9 · 音频开",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "generated",
+        "input_images": 1,
+        "mode": "image",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "首帧 · 5秒 · 16:9 · 音频关",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "silent",
+        "input_images": 1,
+        "mode": "image",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "首尾帧 · 5秒 · 16:9 · 音频开",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "generated",
+        "input_images": 2,
+        "mode": "keyframes",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "首尾帧 · 5秒 · 16:9 · 音频关",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "silent",
+        "input_images": 2,
+        "mode": "keyframes",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "文生 · 5秒 · 9:16 · 音频开",
+       "facts": {
+        "aspect_ratio": "9:16",
+        "audio_mode": "generated",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "文生 · 5秒 · 1:1 · 音频开",
+       "facts": {
+        "aspect_ratio": "1:1",
+        "audio_mode": "generated",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "多图参考 · 6秒 · 16:9 · 保留原生音频 · 1张参考",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "native",
+        "input_images": 1,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 6
+       }
+      },
+      {
+       "label": "多图参考 · 6秒 · 9:16 · 保留原生音频 · 1张参考",
+       "facts": {
+        "aspect_ratio": "9:16",
+        "audio_mode": "native",
+        "input_images": 1,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 6
+       }
+      },
+      {
+       "label": "多图参考 · 6秒 · 1:1 · 保留原生音频 · 1张参考",
+       "facts": {
+        "aspect_ratio": "1:1",
+        "audio_mode": "native",
+        "input_images": 1,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 6
+       }
+      },
+      {
+       "label": "多图参考 · 6秒 · 16:9 · 保留原生音频 · 10张参考",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "native",
+        "input_images": 10,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 6
+       }
+      },
+      {
+       "label": "多图参考 · 6秒 · 9:16 · 保留原生音频 · 10张参考",
+       "facts": {
+        "aspect_ratio": "9:16",
+        "audio_mode": "native",
+        "input_images": 10,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 6
+       }
+      },
+      {
+       "label": "多图参考 · 6秒 · 1:1 · 保留原生音频 · 10张参考",
+       "facts": {
+        "aspect_ratio": "1:1",
+        "audio_mode": "native",
+        "input_images": 10,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 6
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "kling-v4.0",
+   "vendor_id": -1017,
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.08,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_usage_schema": {
+    "aspect_ratio": {
+     "enum": [
+      "16:9",
+      "9:16",
+      "1:1"
+     ],
+     "description": {
+      "en": "Video aspect ratio",
+      "zh": "视频画幅"
+     }
+    },
+    "audio_mode": {
+     "enum": [
+      "generated",
+      "silent",
+      "native",
+      "reference",
+      "muted"
+     ],
+     "description": {
+      "en": "Video audio mode",
+      "zh": "视频音频方式"
+     }
+    },
+    "input_images": {
+     "type": "number",
+     "unit": "count",
+     "description": {
+      "en": "Reference image unit price",
+      "zh": "参考图单价"
+     }
+    },
+    "mode": {
+     "enum": [
+      "text",
+      "image",
+      "keyframes",
+      "omni",
+      "motion"
+     ],
+     "description": {
+      "en": "Video reference mode",
+      "zh": "视频参考方式"
+     }
+    },
+    "orientation": {
+     "enum": [
+      "none",
+      "FULL",
+      "HALF"
+     ],
+     "description": {
+      "en": "Motion reference orientation",
+      "zh": "动作参考方向"
+     }
+    },
+    "resolution": {
+     "enum": [
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成单价"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "文生 · 5秒 · 16:9 · 音频开",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "generated",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "文生 · 5秒 · 16:9 · 音频关",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "silent",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "首帧 · 5秒 · 16:9 · 音频开",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "generated",
+      "input_images": 1,
+      "mode": "image",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "首帧 · 5秒 · 16:9 · 音频关",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "silent",
+      "input_images": 1,
+      "mode": "image",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "首尾帧 · 5秒 · 16:9 · 音频开",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "generated",
+      "input_images": 2,
+      "mode": "keyframes",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "首尾帧 · 5秒 · 16:9 · 音频关",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "silent",
+      "input_images": 2,
+      "mode": "keyframes",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "文生 · 5秒 · 9:16 · 音频开",
+     "facts": {
+      "aspect_ratio": "9:16",
+      "audio_mode": "generated",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "文生 · 5秒 · 1:1 · 音频开",
+     "facts": {
+      "aspect_ratio": "1:1",
+      "audio_mode": "generated",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "多图参考 · 6秒 · 16:9 · 保留原生音频 · 1张参考",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "native",
+      "input_images": 1,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 6
+     }
+    },
+    {
+     "label": "多图参考 · 6秒 · 9:16 · 保留原生音频 · 1张参考",
+     "facts": {
+      "aspect_ratio": "9:16",
+      "audio_mode": "native",
+      "input_images": 1,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 6
+     }
+    },
+    {
+     "label": "多图参考 · 6秒 · 1:1 · 保留原生音频 · 1张参考",
+     "facts": {
+      "aspect_ratio": "1:1",
+      "audio_mode": "native",
+      "input_images": 1,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 6
+     }
+    },
+    {
+     "label": "多图参考 · 6秒 · 16:9 · 保留原生音频 · 10张参考",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "native",
+      "input_images": 10,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 6
+     }
+    },
+    {
+     "label": "多图参考 · 6秒 · 9:16 · 保留原生音频 · 10张参考",
+     "facts": {
+      "aspect_ratio": "9:16",
+      "audio_mode": "native",
+      "input_images": 10,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 6
+     }
+    },
+    {
+     "label": "多图参考 · 6秒 · 1:1 · 保留原生音频 · 10张参考",
+     "facts": {
+      "aspect_ratio": "1:1",
+      "audio_mode": "native",
+      "input_images": 10,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 6
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.16) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.20) : u(\"resolution\") == \"1080p\" ? tier(\"1080p\", u(\"seconds\") * 0.26) : tier(\"4k\", u(\"seconds\") * 0.29)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p",
+        "1080p",
+        "4k"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "1080p": {
+         "en": "1080p",
+         "zh": "1080p 全高清"
+        },
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        },
+        "4k": {
+         "en": "4K",
+         "zh": "4K 超清"
+        },
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 4秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "1080p · 4秒",
+       "facts": {
+        "resolution": "1080p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "1080p · 30秒",
+       "facts": {
+        "resolution": "1080p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "4K · 4秒",
+       "facts": {
+        "resolution": "4k",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "4K · 30秒",
+       "facts": {
+        "resolution": "4k",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "seedance-2.5-line-b",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.16) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.20) : u(\"resolution\") == \"1080p\" ? tier(\"1080p\", u(\"seconds\") * 0.26) : tier(\"4k\", u(\"seconds\") * 0.29)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p",
+      "1080p",
+      "4k"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "1080p": {
+       "en": "1080p",
+       "zh": "1080p 全高清"
+      },
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      },
+      "4k": {
+       "en": "4K",
+       "zh": "4K 超清"
+      },
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 4秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "1080p · 4秒",
+     "facts": {
+      "resolution": "1080p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "1080p · 30秒",
+     "facts": {
+      "resolution": "1080p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "4K · 4秒",
+     "facts": {
+      "resolution": "4k",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "4K · 30秒",
+     "facts": {
+      "resolution": "4k",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", 4.00) : tier(\"720p\", 5.00)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        },
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "720p · 30秒 · 默认",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "seedance-2.5-line-y",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频特惠分组（随时死）"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", 4.00) : tier(\"720p\", 5.00)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      },
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "720p · 30秒 · 默认",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "group_model_prices": {
+    "GPT生图福利分组": 0.008
+   },
+   "model_name": "gpt-image-2.6-flare-1k",
+   "vendor_id": 3,
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.025,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "GPT生图福利分组"
+   ],
+   "supported_endpoint_types": [
+    "image-generation",
+    "openai"
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "mj-image-compat",
+     "plugin_name": "Midjourney Images",
+     "icon": "Midjourney",
+     "billing_expr": "tier(\"request\", 0.25)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "image_count": {
+       "type": "number",
+       "unit": "count",
+       "unitLabel": {
+        "en": "image",
+        "zh": "张"
+       },
+       "description": {
+        "en": "Image generation unit price",
+        "zh": "图片生成单价"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "Four independent images",
+       "facts": {
+        "image_count": 4
+       }
+      },
+      {
+       "label": "Four images and grid",
+       "facts": {
+        "image_count": 5
+       }
+      }
+     ]
+    },
+    {
+     "plugin_key": "mj-images-async-1k",
+     "plugin_name": "Midjourney Async 1K",
+     "icon": "Midjourney",
+     "billing_expr": "tier(\"request\", 0.25)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "image_count": {
+       "type": "number",
+       "unit": "count",
+       "unitLabel": {
+        "en": "image",
+        "zh": "张"
+       },
+       "description": {
+        "en": "Delivered images",
+        "zh": "实际交付图片数"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "Four independent images",
+       "facts": {
+        "image_count": 4
+       }
+      }
+     ]
+    },
+    {
+     "plugin_key": "mj-images-sync-1k",
+     "plugin_name": "Midjourney Full 1K",
+     "icon": "Midjourney",
+     "billing_expr": "tier(\"request\", 0.25)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "image_count": {
+       "type": "number",
+       "unit": "count",
+       "unitLabel": {
+        "en": "image",
+        "zh": "张"
+       },
+       "description": {
+        "en": "Delivered images",
+        "zh": "实际交付图片数"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "Four independent images",
+       "facts": {
+        "image_count": 4
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "mj-v8.2",
+   "description": "Midjourney 图片生成；固定0.25/次，普通与SVIP同价；成功提供4张独立图片，四宫格预览有则附送，不额外计费。size使用画幅比例，n=1；最多5张参考图。",
+   "icon": "Midjourney",
+   "tags": "image,per-request,image-reference",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "Midjourney 生图专属组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "image-generation"
+   ],
+   "billing_usage_schema": {
+    "image_count": {
+     "type": "number",
+     "unit": "count",
+     "unitLabel": {
+      "en": "image",
+      "zh": "张"
+     },
+     "description": {
+      "en": "Image generation unit price",
+      "zh": "图片生成单价"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "Four independent images",
+     "facts": {
+      "image_count": 4
+     }
+    },
+    {
+     "label": "Four images and grid",
+     "facts": {
+      "image_count": 5
+     }
+    }
+   ]
+  },
+  {
+   "group_quality_prices": {
+    "Seedream 生图专属组": {
+     "default": 0.06
+    }
+   },
+   "group_model_prices": {
+    "Seedream 生图专属组": 0.06
+   },
+   "model_name": "seedream-5.5",
+   "description": "Seedream 5.5 文生图，按张计费。",
+   "icon": "Doubao.Color",
+   "tags": "image,per-image",
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.06,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "Seedream 生图专属组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "image-generation"
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "omni-video",
+     "plugin_name": "Gemini Omni Video",
+     "icon": "Gemini.Color",
+     "billing_expr": "tier(\"request\", 0.66)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "seconds": {
+       "type": "number",
+       "unit": "second"
+      }
+     }
+    }
+   ],
+   "model_name": "gemini-omni-1.2-flash",
+   "vendor_id": 4,
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 4,
+   "enable_groups": [
+    "视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"request\", 0.66)",
+   "billing_usage_schema": {
+    "seconds": {
+     "type": "number",
+     "unit": "second"
+    }
+   }
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.23) : tier(\"720p\", u(\"seconds\") * 0.42)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        },
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 4秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "seedance-2.5-line-a",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.23) : tier(\"720p\", u(\"seconds\") * 0.42)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      },
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 4秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "kling-video",
+     "plugin_name": "Kling Video",
+     "icon": "Kling.Color",
+     "billing_expr": "tier(\"request\", 0.08)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "aspect_ratio": {
+       "enum": [
+        "16:9",
+        "9:16",
+        "1:1"
+       ],
+       "description": {
+        "en": "Video aspect ratio",
+        "zh": "视频画幅"
+       }
+      },
+      "audio_mode": {
+       "enum": [
+        "generated",
+        "silent",
+        "native",
+        "reference",
+        "muted"
+       ],
+       "description": {
+        "en": "Video audio mode",
+        "zh": "视频音频方式"
+       }
+      },
+      "input_images": {
+       "type": "number",
+       "unit": "count",
+       "description": {
+        "en": "Reference image unit price",
+        "zh": "参考图单价"
+       }
+      },
+      "mode": {
+       "enum": [
+        "text",
+        "image",
+        "keyframes",
+        "omni",
+        "motion"
+       ],
+       "description": {
+        "en": "Video reference mode",
+        "zh": "视频参考方式"
+       }
+      },
+      "orientation": {
+       "enum": [
+        "none",
+        "FULL",
+        "HALF"
+       ],
+       "description": {
+        "en": "Motion reference orientation",
+        "zh": "动作参考方向"
+       }
+      },
+      "resolution": {
+       "enum": [
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成单价"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "文生 · 5秒 · 16:9 · 音频开",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "generated",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "文生 · 5秒 · 16:9 · 音频关",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "silent",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "首帧 · 5秒 · 16:9 · 音频开",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "generated",
+        "input_images": 1,
+        "mode": "image",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "首帧 · 5秒 · 16:9 · 音频关",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "silent",
+        "input_images": 1,
+        "mode": "image",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "文生 · 10秒 · 16:9 · 音频开",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "generated",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 10
+       }
+      },
+      {
+       "label": "文生 · 10秒 · 16:9 · 音频关",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "silent",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 10
+       }
+      },
+      {
+       "label": "首帧 · 10秒 · 16:9 · 音频开",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "generated",
+        "input_images": 1,
+        "mode": "image",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 10
+       }
+      },
+      {
+       "label": "首帧 · 10秒 · 16:9 · 音频关",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "silent",
+        "input_images": 1,
+        "mode": "image",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 10
+       }
+      },
+      {
+       "label": "文生 · 5秒 · 9:16 · 音频开",
+       "facts": {
+        "aspect_ratio": "9:16",
+        "audio_mode": "generated",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "文生 · 5秒 · 1:1 · 音频开",
+       "facts": {
+        "aspect_ratio": "1:1",
+        "audio_mode": "generated",
+        "input_images": 0,
+        "mode": "text",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 5
+       }
+      },
+      {
+       "label": "多图参考 · 11秒 · 16:9 · 保留原生音频 · 1张参考",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "native",
+        "input_images": 1,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 11
+       }
+      },
+      {
+       "label": "多图参考 · 11秒 · 9:16 · 保留原生音频 · 1张参考",
+       "facts": {
+        "aspect_ratio": "9:16",
+        "audio_mode": "native",
+        "input_images": 1,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 11
+       }
+      },
+      {
+       "label": "多图参考 · 11秒 · 1:1 · 保留原生音频 · 1张参考",
+       "facts": {
+        "aspect_ratio": "1:1",
+        "audio_mode": "native",
+        "input_images": 1,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 11
+       }
+      },
+      {
+       "label": "多图参考 · 11秒 · 16:9 · 保留原生音频 · 10张参考",
+       "facts": {
+        "aspect_ratio": "16:9",
+        "audio_mode": "native",
+        "input_images": 10,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 11
+       }
+      },
+      {
+       "label": "多图参考 · 11秒 · 9:16 · 保留原生音频 · 10张参考",
+       "facts": {
+        "aspect_ratio": "9:16",
+        "audio_mode": "native",
+        "input_images": 10,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 11
+       }
+      },
+      {
+       "label": "多图参考 · 11秒 · 1:1 · 保留原生音频 · 10张参考",
+       "facts": {
+        "aspect_ratio": "1:1",
+        "audio_mode": "native",
+        "input_images": 10,
+        "mode": "omni",
+        "orientation": "none",
+        "resolution": "720p",
+        "seconds": 11
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "kling-v4.0-flash",
+   "vendor_id": -1017,
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.08,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_usage_schema": {
+    "aspect_ratio": {
+     "enum": [
+      "16:9",
+      "9:16",
+      "1:1"
+     ],
+     "description": {
+      "en": "Video aspect ratio",
+      "zh": "视频画幅"
+     }
+    },
+    "audio_mode": {
+     "enum": [
+      "generated",
+      "silent",
+      "native",
+      "reference",
+      "muted"
+     ],
+     "description": {
+      "en": "Video audio mode",
+      "zh": "视频音频方式"
+     }
+    },
+    "input_images": {
+     "type": "number",
+     "unit": "count",
+     "description": {
+      "en": "Reference image unit price",
+      "zh": "参考图单价"
+     }
+    },
+    "mode": {
+     "enum": [
+      "text",
+      "image",
+      "keyframes",
+      "omni",
+      "motion"
+     ],
+     "description": {
+      "en": "Video reference mode",
+      "zh": "视频参考方式"
+     }
+    },
+    "orientation": {
+     "enum": [
+      "none",
+      "FULL",
+      "HALF"
+     ],
+     "description": {
+      "en": "Motion reference orientation",
+      "zh": "动作参考方向"
+     }
+    },
+    "resolution": {
+     "enum": [
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成单价"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "文生 · 5秒 · 16:9 · 音频开",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "generated",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "文生 · 5秒 · 16:9 · 音频关",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "silent",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "首帧 · 5秒 · 16:9 · 音频开",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "generated",
+      "input_images": 1,
+      "mode": "image",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "首帧 · 5秒 · 16:9 · 音频关",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "silent",
+      "input_images": 1,
+      "mode": "image",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "文生 · 10秒 · 16:9 · 音频开",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "generated",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 10
+     }
+    },
+    {
+     "label": "文生 · 10秒 · 16:9 · 音频关",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "silent",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 10
+     }
+    },
+    {
+     "label": "首帧 · 10秒 · 16:9 · 音频开",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "generated",
+      "input_images": 1,
+      "mode": "image",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 10
+     }
+    },
+    {
+     "label": "首帧 · 10秒 · 16:9 · 音频关",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "silent",
+      "input_images": 1,
+      "mode": "image",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 10
+     }
+    },
+    {
+     "label": "文生 · 5秒 · 9:16 · 音频开",
+     "facts": {
+      "aspect_ratio": "9:16",
+      "audio_mode": "generated",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "文生 · 5秒 · 1:1 · 音频开",
+     "facts": {
+      "aspect_ratio": "1:1",
+      "audio_mode": "generated",
+      "input_images": 0,
+      "mode": "text",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 5
+     }
+    },
+    {
+     "label": "多图参考 · 11秒 · 16:9 · 保留原生音频 · 1张参考",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "native",
+      "input_images": 1,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 11
+     }
+    },
+    {
+     "label": "多图参考 · 11秒 · 9:16 · 保留原生音频 · 1张参考",
+     "facts": {
+      "aspect_ratio": "9:16",
+      "audio_mode": "native",
+      "input_images": 1,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 11
+     }
+    },
+    {
+     "label": "多图参考 · 11秒 · 1:1 · 保留原生音频 · 1张参考",
+     "facts": {
+      "aspect_ratio": "1:1",
+      "audio_mode": "native",
+      "input_images": 1,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 11
+     }
+    },
+    {
+     "label": "多图参考 · 11秒 · 16:9 · 保留原生音频 · 10张参考",
+     "facts": {
+      "aspect_ratio": "16:9",
+      "audio_mode": "native",
+      "input_images": 10,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 11
+     }
+    },
+    {
+     "label": "多图参考 · 11秒 · 9:16 · 保留原生音频 · 10张参考",
+     "facts": {
+      "aspect_ratio": "9:16",
+      "audio_mode": "native",
+      "input_images": 10,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 11
+     }
+    },
+    {
+     "label": "多图参考 · 11秒 · 1:1 · 保留原生音频 · 10张参考",
+     "facts": {
+      "aspect_ratio": "1:1",
+      "audio_mode": "native",
+      "input_images": 10,
+      "mode": "omni",
+      "orientation": "none",
+      "resolution": "720p",
+      "seconds": 11
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"request\", 4.00)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "seedance-2.5-line-w",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"request\", 4.00)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"720p\", u(\"seconds\") * 0.225)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "JM-seedance-2.5-flash-720p-满参",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "即梦反官链"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"720p\", u(\"seconds\") * 0.225)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "minimax-h3",
+     "plugin_name": "MiniMax H3",
+     "icon": "Hailuo.Color",
+     "billing_expr": "tier(\"request\", 0.3)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成单价"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "768P 1s",
+       "facts": {
+        "seconds": 1
+       }
+      },
+      {
+       "label": "768P 5s",
+       "facts": {
+        "seconds": 5
+       }
+      },
+      {
+       "label": "768P 15s",
+       "facts": {
+        "seconds": 15
+       }
+      },
+      {
+       "label": "672P 20s",
+       "facts": {
+        "seconds": 20
+       }
+      },
+      {
+       "label": "672P 30s",
+       "facts": {
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "MiniMax-H3",
+   "vendor_id": -1009,
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"request\", 0.3)",
+   "billing_usage_schema": {
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成单价"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "768P 1s",
+     "facts": {
+      "seconds": 1
+     }
+    },
+    {
+     "label": "768P 5s",
+     "facts": {
+      "seconds": 5
+     }
+    },
+    {
+     "label": "768P 15s",
+     "facts": {
+      "seconds": 15
+     }
+    },
+    {
+     "label": "672P 20s",
+     "facts": {
+      "seconds": 20
+     }
+    },
+    {
+     "label": "672P 30s",
+     "facts": {
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "grok-image-compat",
+     "plugin_name": "Grok Imagine Image",
+     "icon": "Grok",
+     "billing_expr": "tier(\"image\", u(\"charge_milli\") / 1000)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "charge_milli": {
+       "type": "number",
+       "unit": "count",
+       "unitLabel": {
+        "en": "millicredit",
+        "zh": "千分之一积分"
+       }
+      }
+     }
+    }
+   ],
+   "model_name": "grok-imagine-image-2.0",
+   "vendor_id": 1,
+   "quota_type": 1,
+   "model_ratio": 0,
+   "model_price": 0.045,
+   "owner_by": "",
+   "completion_ratio": 0,
+   "enable_groups": [
+    "grok生图分组",
+    "grok视频生图分组"
+   ],
+   "supported_endpoint_types": [
+    "openai"
+   ],
+   "billing_usage_schema": {
+    "charge_milli": {
+     "type": "number",
+     "unit": "count",
+     "unitLabel": {
+      "en": "millicredit",
+      "zh": "千分之一积分"
+     }
+    }
+   }
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"720p\", u(\"seconds\") * 0.36)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "JM-seedance-2.5-720p-满参",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "即梦反官链"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"720p\", u(\"seconds\") * 0.36)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.14) : tier(\"720p\", u(\"seconds\") * 0.23)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p",
+        "720p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        },
+        "720p": {
+         "en": "720p",
+         "zh": "720p 高清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 4秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      },
+      {
+       "label": "720p · 4秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "720p · 30秒",
+       "facts": {
+        "resolution": "720p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "seedance-2.5-flash-line-a",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "seedance视频分组"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.14) : tier(\"720p\", u(\"seconds\") * 0.23)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p",
+      "720p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      },
+      "720p": {
+       "en": "720p",
+       "zh": "720p 高清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 4秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    },
+    {
+     "label": "720p · 4秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "720p · 30秒",
+     "facts": {
+      "resolution": "720p",
+      "seconds": 30
+     }
+    }
+   ]
+  },
+  {
+   "billing_plugin_variants": [
+    {
+     "plugin_key": "seedance-video",
+     "plugin_name": "Seedance Video",
+     "icon": "Doubao.Color",
+     "billing_expr": "tier(\"480p\", u(\"seconds\") * 0.23)",
+     "billing_mode": "tiered_expr",
+     "billing_usage_schema": {
+      "resolution": {
+       "enum": [
+        "480p"
+       ],
+       "description": {
+        "en": "Output video resolution",
+        "zh": "输出视频分辨率"
+       },
+       "enumLabels": {
+        "480p": {
+         "en": "480p",
+         "zh": "480p 标清"
+        }
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "unit": "second",
+       "description": {
+        "en": "Video generation unit price",
+        "zh": "视频生成时长（秒）"
+       }
+      }
+     },
+     "billing_usage_examples": [
+      {
+       "label": "480p · 4秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 4
+       }
+      },
+      {
+       "label": "480p · 30秒",
+       "facts": {
+        "resolution": "480p",
+        "seconds": 30
+       }
+      }
+     ]
+    }
+   ],
+   "model_name": "JM-seedance-2.5-480p-满参",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "owner_by": "",
+   "completion_ratio": 1,
+   "enable_groups": [
+    "即梦反官链"
+   ],
+   "supported_endpoint_types": [
+    "openai",
+    "openai-video"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "tier(\"480p\", u(\"seconds\") * 0.23)",
+   "billing_usage_schema": {
+    "resolution": {
+     "enum": [
+      "480p"
+     ],
+     "description": {
+      "en": "Output video resolution",
+      "zh": "输出视频分辨率"
+     },
+     "enumLabels": {
+      "480p": {
+       "en": "480p",
+       "zh": "480p 标清"
+      }
+     }
+    },
+    "seconds": {
+     "type": "number",
+     "unit": "second",
+     "description": {
+      "en": "Video generation unit price",
+      "zh": "视频生成时长（秒）"
+     }
+    }
+   },
+   "billing_usage_examples": [
+    {
+     "label": "480p · 4秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 4
+     }
+    },
+    {
+     "label": "480p · 30秒",
+     "facts": {
+      "resolution": "480p",
+      "seconds": 30
+     }
+    }
+   ]
+  }
+ ]
+}
