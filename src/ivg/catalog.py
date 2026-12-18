@@ -51,7 +51,6 @@ class Route:
     provider: str = "openpix"
     caps_id: str | None = None
     risky: bool = False
-    retouches_faces: bool = False
     note: str = ""
     max_refs_total: int | None = None
     min_ref_video_pixels: int | None = None
@@ -301,7 +300,7 @@ def _check_seedance(spec: dict) -> str | None:
 
 
 SEEDANCE_LINES = [
-    Route("seedance-2.5-line-b", "Line B", retouches_faces=True, note="retouches faces in reference images; all qualities incl. 4K"),
+    Route("seedance-2.5-line-b", "Line B", note="all qualities incl. 4K"),
     Route("seedance-2.5-line-e", "Line E", risky=True, note="may stop any time; needs a reference image", min_ref_video_pixels=407_696),
     Route("seedance-2.5-line-w", "Line W", note="720p, one price per clip", max_refs_total=30),
     Route("seedance-2.5-line-y", "Line Y", risky=True, note="may stop any time; always 30 s", max_refs_total=40),
@@ -314,7 +313,7 @@ SEEDANCE_LINES = [
 
 FLASH_LINES = [
     Route("2.5flash-d", "Flash line D", note="720p, one price per clip", max_refs_total=20),
-    Route("seedance-2.5-flash-line-b", "Flash line B", retouches_faces=True, note="retouches faces in reference images", max_refs_total=20),
+    Route("seedance-2.5-flash-line-b", "Flash line B", max_refs_total=20),
     Route("seedance-2.5-flash-line-a", "Flash line A", note="start/end frames, sound switch", max_refs_total=20),
     Route("JM-seedance-2.5-flash-480p-满参", "JM Flash 480p", note="via the Jimeng app", max_refs_total=20),
     Route("JM-seedance-2.5-flash-720p-满参", "JM Flash 720p", note="via the Jimeng app", max_refs_total=20),
@@ -407,7 +406,6 @@ VIDEO_MODELS = [
             "4-30 seconds.",
             5,
             [
-                Param("real_people", "bool", "Real people's faces must match: skips lines that retouch faces (Line B)."),
                 Param("kovapi", "bool", "Use KovAPI's Seedance 2.5 Special (720p, 16:9/9:16, no start/end frames, max 9 images). Only when the user says so."),
             ],
         ),
@@ -416,7 +414,7 @@ VIDEO_MODELS = [
         notes=[
             "Reference videos: each 2-30 s, 30 s in total.",
             "Lines E and Y may stop any time; when prices tie a stable line wins.",
-            "4K and cheap 1080p only exist on Line B, which retouches faces: --real-people skips it.",
+            "4K and cheap 1080p only exist on Line B.",
         ],
         check=_check_seedance,
     ),
@@ -429,7 +427,7 @@ VIDEO_MODELS = [
         params=_video_params(
             "4-30 seconds.",
             5,
-            [Param("real_people", "bool", "Real people's faces must match: skips Flash line B (retouches faces).")],
+            [],
         ),
         refs={"image": 10, "video": 5, "audio": 5},
         routes=FLASH_LINES,

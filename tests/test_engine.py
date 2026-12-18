@@ -93,7 +93,7 @@ def test_video_happy_path(fake, media_dir):
 
 
 def test_over_limit_needs_confirm(fake):
-    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "duration": 15, "resolution": "1080p", "real_people": True})
+    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "duration": 30, "resolution": "4k"})
     job = engine.create_job(spec)
     assert job["state"] == "needs_confirmation"
     assert not [c for c in fake.calls if c[0] == "video_submit"]
@@ -104,9 +104,9 @@ def test_over_limit_needs_confirm(fake):
 
 
 def test_approved_in_chat_skips_confirm(fake):
-    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "duration": 15, "resolution": "1080p", "real_people": True})
-    job = engine.create_job(spec, approved_in_chat="yes make the 1080p one")
-    assert job["state"] == "queued" and job["approval"]["text"] == "yes make the 1080p one"
+    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "duration": 30, "resolution": "4k"})
+    job = engine.create_job(spec, approved_in_chat="yes make the 4k one")
+    assert job["state"] == "queued" and job["approval"]["text"] == "yes make the 4k one"
 
 
 def test_fallback_needs_confirmation(fake):

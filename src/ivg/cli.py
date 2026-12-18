@@ -92,8 +92,6 @@ def _raw_video(args) -> dict:
         "first_frame": args.first_frame,
         "last_frame": args.last_frame,
     }
-    if args.real_people:
-        raw["real_people"] = True
     if args.kovapi:
         raw["kovapi"] = True
     return {k: v for k, v in raw.items() if v is not None}
@@ -701,7 +699,6 @@ def _video_args(p: argparse.ArgumentParser):
     p.add_argument("--ref", "-r", action="append", help="Reference image/video/audio: file or https URL. Repeat. Cite as @image1 @video1 @audio1.")
     p.add_argument("--first-frame", help="Start frame image (file or https URL).")
     p.add_argument("--last-frame", help="End frame image (file or https URL).")
-    p.add_argument("--real-people", action="store_true", help="Seedance: faces must stay exact (skips face-retouching lines).")
     p.add_argument("--kovapi", action="store_true", help="seedance-2.5 on KovAPI Special. Only when the user asks for it.")
     p.add_argument("--out", "-o", help="Output folder, or file path. Default ~/ivg-output/YYYY-MM-DD/.")
 

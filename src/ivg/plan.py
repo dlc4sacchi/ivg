@@ -19,7 +19,6 @@ VIDEO_KEYS = COMMON_KEYS | {
     "audio",
     "first_frame",
     "last_frame",
-    "real_people",
     "kovapi",
 }
 
@@ -151,16 +150,12 @@ def video_spec(raw: dict) -> dict:
     raw = _merge(raw)
     model = catalog.get_model(raw.get("model"), "video")
     allowed = set(VIDEO_KEYS)
-    if model.id not in ("seedance-2.5", "seedance-2.5-flash"):
-        allowed -= {"real_people"}
     if model.id != "seedance-2.5":
         allowed -= {"kovapi"}
     unknown = sorted(set(raw) - allowed)
     if unknown:
         if "kovapi" in unknown:
             raise IvgError("--kovapi only works with seedance-2.5.", code="bad_param")
-        if "real_people" in unknown:
-            raise IvgError("--real-people only applies to seedance-2.5 and seedance-2.5-flash.", code="bad_param")
         raise IvgError(
             f"{model.id} has no setting {', '.join(unknown)}. Video settings: duration, resolution, aspect, audio, "
             "refs, first_frame, last_frame.",
@@ -185,7 +180,6 @@ def video_spec(raw: dict) -> dict:
         "refs": refs,
         "first_frame": parse_ref(raw["first_frame"], want="image", probe_media=False) if raw.get("first_frame") else None,
         "last_frame": parse_ref(raw["last_frame"], want="image", probe_media=False) if raw.get("last_frame") else None,
-        "real_people": _bool(raw.get("real_people", False)),
         "kovapi": kovapi,
     }
     # duration
@@ -307,8 +301,6 @@ def route_problems(spec: dict, route: Route, caps: dict) -> list[str]:
             why.append("no sound switch")
         elif (spec["audio"] == "on") not in switch:
             why.append(f"sound can't be {spec['audio']}")
-    if spec.get("real_people") and route.retouches_faces:
-        why.append("skipped for --real-people: retouches faces")
     if route.max_refs_total is not None and len(refs) > route.max_refs_total:
         why.append(f"at most {route.max_refs_total} reference files")
     if route.min_ref_video_pixels:

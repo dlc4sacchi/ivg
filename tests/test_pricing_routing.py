@@ -51,12 +51,10 @@ def q(media_dir=None, **raw):
         (dict(model="seedance-2.5", duration=30, aspect="9:16", refs=["IMG"], prompt="a @image1"), "Line E", 3.0),
         (dict(model="seedance-2.5", duration=30, aspect="9:16"), "Line W", 4.0),
         (dict(model="seedance-2.5", duration=15, resolution="1080p"), "Line B", 3.9),
-        (dict(model="seedance-2.5", duration=15, resolution="1080p", real_people=True), "JM 1080p", 16.05),
         (dict(model="seedance-2.5", duration=15, first_frame="IMG", last_frame="IMG"), "JM 720p", 4.95),
         (dict(model="seedance-2.5", duration=15, audio="off"), "Line A", 6.3),
         (dict(model="seedance-2.5-flash", duration=15), "Flash line D", 2.5),
         (dict(model="seedance-2.5-flash", duration=5), "Flash line B", 0.85),
-        (dict(model="seedance-2.5-flash", duration=5, real_people=True), "JM Flash 720p", 1.125),
         (dict(model="minimax-h3", duration=30), "OpenPix video group", 0.3),
         (dict(model="grok-imagine-video-1.5", duration=15, resolution="720p"), "OpenPix Grok group", 1.05),
         (dict(model="happywan", duration=30, resolution="720p"), "OpenPix Alibaba group", 6.9),
@@ -71,7 +69,7 @@ def test_routes(media_dir, raw, label, credits):
 
 
 def test_over_limit_flag():
-    assert q(model="seedance-2.5", duration=15, resolution="1080p", real_people=True)["over_limit"] is True
+    assert q(model="seedance-2.5", duration=30, resolution="4k")["over_limit"] is True
     assert q(model="minimax-h3")["over_limit"] is False
 
 
@@ -89,12 +87,6 @@ def test_tie_prefers_stable(monkeypatch, media_dir):
     spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "duration": 30, "refs": [str(media_dir / "face.png")]})
     viable, _ = plan.candidate_routes(spec, catalog.MODELS["seedance-2.5"])
     assert [r["label"] for r in viable[:2]] == ["Line W", "Line E"]
-
-
-def test_4k_real_people_refused():
-    with pytest.raises(IvgError) as err:
-        q(model="seedance-2.5", duration=10, resolution="4k", real_people=True)
-    assert err.value.code == "no_route"
 
 
 def test_exclude_gives_next_line():
