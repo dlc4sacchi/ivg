@@ -35,7 +35,7 @@ def test_kling_rules(media_dir):
     spec = plan.video_spec({"model": "kling-4.0-flash", "prompt": "x", "first_frame": img, "last_frame": img})
     with pytest.raises(IvgError) as err:
         plan.quote(spec)
-    assert str(err.value) == "Kling 4.0 Flash can't do this: no end frame."
+    assert "OpenPix video group: no end frame" in str(err.value)
 
 
 def test_frames_and_refs_dont_mix(media_dir):
@@ -50,7 +50,8 @@ def test_tags(media_dir):
     assert catalog.convert_tags("use @image1 and @Image2", "words") == "use image 1 and image 2"
 
 
-def test_kovapi_is_only_a_backup(media_dir):
+def test_kovapi_is_only_a_backup(media_dir, monkeypatch):
+    monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
     img = str(media_dir / "face.png")
     spec = plan.image_spec({"model": "seedream-5.5", "prompt": "a @image1 poster", "refs": [img], "resolution": "2K"})
     quote = plan.quote(spec)

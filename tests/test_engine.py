@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from ivg import cli, engine, plan, store
+from ivg import catalog, cli, engine, plan, store
+from ivg.paths import IvgError
 from ivg.openpix import Rejected, Uncertain
 
 
@@ -125,11 +126,97 @@ def test_fallback_needs_confirmation(fake):
     assert job["tried"] == ["openpix:seedance-2.5-flash-line-b"]
 
 
-def test_single_route_rejection_fails(fake):
-    fake.reject_models = {"MiniMax-H3"}
+class FakeKovVideo:
+    sent: list = []
+    fail = False
+
+    def __init__(self, key=None):
+        pass
+
+    def submit(self, kind, body):
+        FakeKovVideo.sent.append((kind, body))
+        if FakeKovVideo.fail:
+            raise Rejected(400, "bad", "invalid_request")
+        return "vid_1"
+
+    def job(self, kind, job_id):
+        return {"status": "succeeded", "data": [{"url": "https://img.kovapi.com/i/x.mp4"}]}
+
+
+@pytest.fixture
+def kov(fake, monkeypatch):
+    import ivg.kovapi as kovapi
+
+    FakeKovVideo.sent, FakeKovVideo.fail = [], False
+    monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
+    monkeypatch.setattr(kovapi, "KovAPI", FakeKovVideo)
+
+    def fake_download(url, dest, **kw):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(FakeOpenPix.video_file, dest)
+        return "sha"
+
+    monkeypatch.setattr(engine.net, "download", fake_download)
+    return FakeKovVideo
+
+
+def test_video_rejection_offers_kovapi_backup_after_confirm(kov):
+    FakeOpenPix.reject_models = {"MiniMax-H3"}
     job = engine.create_job(plan.video_spec({"model": "minimax-h3", "prompt": "x"}))
     job = run(job["id"])
+    # videos never switch by themselves
+    assert job["state"] == "needs_confirmation" and "KovAPI" in job["attention"]["message"]
+    assert not kov.sent
+    engine.confirm(job["id"])
+    job = run(job["id"])
+    assert job["state"] == "done", job.get("error")
+    kind, body = kov.sent[0]
+    assert kind == "video" and body["model"] == "minimax-h3" and body["resolution"] == "768P"
+
+
+def test_last_route_rejection_fails(kov):
+    FakeOpenPix.reject_models = {"MiniMax-H3"}
+    kov.fail = True
+    job = run(engine.create_job(plan.video_spec({"model": "minimax-h3", "prompt": "x"}))["id"])
+    engine.confirm(job["id"])
+    job = run(job["id"])
     assert job["state"] == "failed" and "refused" in job["error"]
+
+
+def test_veo(kov, media_dir):
+    img = str(media_dir / "face.png")
+    spec = plan.video_spec({"model": "veo-3.1", "prompt": "a cat surfs", "first_frame": img, "last_frame": img})
+    q = plan.quote(spec)
+    assert q["route"]["provider"] == "kovapi" and not q["backup_only"] and q["price"]["amount"] == 0.20
+    job = run(engine.create_job(spec, quote=q)["id"])
+    assert job["state"] == "done", job.get("error")
+    body = kov.sent[0][1]
+    assert body["duration"] == 8 and body["resolution"] == "720p" and body["image_role"] == "first_frame"
+    assert len(body["images"]) == 2
+    with pytest.raises(IvgError, match="720p"):
+        plan.quote(plan.video_spec({"model": "veo-3.1", "prompt": "x", "resolution": "1080p",
+                                    "first_frame": img, "last_frame": img}))
+    refs = plan.video_spec({"model": "veo-3.1", "prompt": "@image1 waves", "refs": [img]})
+    body = engine.build_kovapi_video_request({"spec": refs, "route": plan.quote(refs)["route"]})
+    assert body["image_role"] == "reference" and body["prompt"] == "@Image1 waves"
+
+
+def test_backup_only_when_openpix_cannot_take_it(kov, monkeypatch):
+    real = plan.pricing.openpix_price
+
+    def gone(call_id, usage, table=None):
+        if call_id == "MiniMax-H3":
+            raise IvgError("OpenPix no longer lists MiniMax-H3 in its prices.", code="route_unavailable")
+        return real(call_id, usage, table)
+
+    monkeypatch.setattr(plan.pricing, "openpix_price", gone)
+    spec = plan.video_spec({"model": "minimax-h3", "prompt": "x"})
+    q = plan.quote(spec)
+    assert q["backup_only"] and q["route"]["provider"] == "kovapi"
+    job = engine.create_job(spec, quote=q)
+    assert job["state"] == "needs_confirmation" and job["attention"]["reason"] == "backup_only"
+    engine.confirm(job["id"])
+    assert run(job["id"])["state"] == "done"
 
 
 def test_uncertain_image_is_never_resent(fake):
@@ -220,11 +307,11 @@ def test_openpix_rejection_switches_to_kovapi(fake, monkeypatch, media_dir, tmp_
         def __init__(self, key=None):
             pass
 
-        def submit_image(self, body):
+        def submit(self, kind, body):
             FakeKov.sent.append(body)
             return "img_1"
 
-        def image_job(self, job_id):
+        def job(self, kind, job_id):
             return {"status": "succeeded", "data": [{"url": "https://img.kovapi.com/i/x.png"}]}
 
     def fake_download(url, dest, **kw):
@@ -377,7 +464,11 @@ def test_backup_batch_reserves_revised_prices(monkeypatch):
 def test_backup_requires_key_and_respects_single_limit(monkeypatch):
     spec = plan.image_spec({"model": "seedream-5.5", "prompt": "teapot"})
     job = engine.create_job(spec)
+    with pytest.raises(IvgError, match="no KovAPI key"):
+        plan.quote(spec, exclude={job["route"]["route"]})
+    monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
     nxt = plan.quote(spec, exclude={job["route"]["route"]})
+    monkeypatch.delenv("IVG_KOVAPI_KEY")
     assert not engine._auto_backup(job, nxt)
     monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
     nxt["price"]["zl"] = 3.0001
@@ -387,3 +478,17 @@ def test_backup_requires_key_and_respects_single_limit(monkeypatch):
     assert not engine._auto_backup(job, nxt)
     job["remote"].clear()
     assert engine._auto_backup(job, nxt)
+
+
+def test_kovapi_backup_image_bodies(media_dir):
+    img = str(media_dir / "face.png")
+    spec = plan.image_spec({"model": "nano-banana-3", "prompt": "x @image1", "refs": [img], "resolution": "4K"})
+    body = engine.build_kovapi_image_request({"spec": spec, "route": {"call_id": "nano-banana-3"}})
+    assert body["size"] == "1:1" and body["resolution"] == "4K" and body["images"][0].startswith("data:")
+    spec = plan.image_spec({"model": "gpt-image-2.6-sunburst", "prompt": "x", "format": "webp", "quality": "auto"})
+    body = engine.build_kovapi_image_request({"spec": spec, "route": {"call_id": "gpt-image-2.6-sunburst"}})
+    assert body["quality"] == "medium" and body["output_format"] == "webp"
+    spec = plan.image_spec({"model": "mj-v8.2", "prompt": "fox", "aspect": "3:2",
+                            "params": {"stylize": "250", "raw": "true", "sref": "random"}})
+    body = engine.build_kovapi_image_request({"spec": spec, "route": {"call_id": "midjourney"}})
+    assert body["prompt"] == "fox --ar 3:2 --s 250 --raw --sref random --v 8.2" and body["speed"] == "fast"

@@ -95,3 +95,48 @@ def test_exclude_gives_next_line():
     second = plan.quote(spec, exclude={first["route"]["route"]})
     assert second["route"]["label"] != first["route"]["label"]
     assert second["price"]["zl"] >= first["price"]["zl"]
+
+
+def test_kovapi_video_prices():
+    from ivg import pricing
+
+    def spec(res, d, refs=()):
+        return {"resolution": res, "duration": d, "refs": list(refs)}
+
+    vid = {"type": "video", "seconds": 4.2}
+    assert pricing.kovapi_video_usd("veo-3.1", spec("1080p", 8)) == 0.22
+    assert pricing.kovapi_video_usd("seedance-2.5", spec("720p", 5)) == 0.95
+    # with a reference video: (5 + 5) s at the reference-video rate
+    assert pricing.kovapi_video_usd("seedance-2.5", spec("720p", 5, [vid])) == 1.15
+    # Kling: rate x 0.6 x max(2 x 10, 10 + 5)
+    assert pricing.kovapi_video_usd("kling-4.0", spec("720p", 10, [vid])) == round(0.09 * 0.6 * 20, 4)
+    assert pricing.kovapi_video_usd("minimax-h3", spec("768p", 6, [vid])) == round(0.025 * 11, 4)
+    with pytest.raises(IvgError):
+        pricing.kovapi_video_usd("seedance-2.5", spec("720p", 5, [{"type": "video"}]))
+
+
+def test_kovapi_image_prices_and_rules(media_dir):
+    from ivg import pricing
+
+    table = {"data": [{"model_name": m, "model_price": p} for m, p in
+                      (("gpt-image-2.6-flare", 0.04), ("nano-banana-3", 0.02), ("midjourney", 0.045))]}
+    assert pricing.kovapi_image_usd("gpt-image-2.6-flare", {"resolution": "2K", "quality": "max", "refs": 7}, table) == round(0.27 + 2 * 0.006, 4)
+    assert pricing.kovapi_image_usd("gpt-image-2.6-flare", {"resolution": "1K", "quality": "auto", "refs": 0}, table) == 0.04
+    assert pricing.kovapi_image_usd("nano-banana-3", {"resolution": "8K", "refs": 3}, table) == 0.09
+    assert pricing.kovapi_image_usd("midjourney", {"resolution": "1K", "refs": 0}, table) == 0.055
+    gif = plan.image_spec({"model": "gpt-image-2.6-flare", "prompt": "x", "format": "gif"})
+    assert "no GIF" in plan.image_route_problems(gif, catalog.MODELS["gpt-image-2.6-flare"].routes[1])
+    long_mj = plan.image_spec({"model": "mj-v8.2", "prompt": "x" * 1100})
+    assert any("1024" in w for w in plan.image_route_problems(long_mj, catalog.MODELS["mj-v8.2"].routes[1]))
+
+
+def test_kovapi_video_backup_rules(media_dir):
+    img = str(media_dir / "face.png")
+    grok = catalog.MODELS["grok-imagine-video-1.5"].routes[1]
+    spec = plan.video_spec({"model": "grok-imagine-video-1.5", "prompt": "x", "first_frame": img})
+    assert "no start frame" in plan.route_problems(spec, grok, {})
+    # the backup never widens what a model can do
+    with pytest.raises(IvgError):
+        plan.video_spec({"model": "kling-4.0", "prompt": "x", "duration": 20})
+    sd = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "aspect": "21:9"})
+    assert "no 21:9" in plan.route_problems(sd, catalog.MODELS["seedance-2.5"].routes[-1], {})

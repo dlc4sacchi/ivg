@@ -127,23 +127,45 @@ def grok_image_credits(usage: dict) -> float:
     return math.ceil(round(total * 1000, 6)) / 1000
 
 
-# KovAPI image prices in USD, from its model docs (2026-12-18). The live price list only gives the
-# 1K low price (model_price); the other tiers keep the documented gap above it.
+# KovAPI prices in USD, from its model docs (2026-12-18). The live price list (/api/pricing) only has
+# images, and only one number per model ("listed"); the other tiers keep their documented gap above it.
+_GPT_26 = {
+    "low": {"1K": 0.03, "2K": 0.045, "4K": 0.06},
+    "medium": {"1K": 0.04, "2K": 0.065, "4K": 0.09},
+    "high": {"1K": 0.045, "2K": 0.08, "4K": 0.105},
+    "xhigh": {"1K": 0.065, "2K": 0.125, "4K": 0.17},
+    "max": {"1K": 0.12, "2K": 0.27, "4K": 0.355},
+}
 KOVAPI_IMAGE_TABLE = {
-    "seedream-5.5": {"low": {"1K": 0.02, "2K": 0.03}, "per_ref": 0.008},
-    "grok-imagine-image-2.0": {"low": {"1K": 0.015, "2K": 0.02}, "medium": {"1K": 0.025, "2K": 0.03}, "per_ref": 0.001},
+    "seedream-5.5": {"prices": {"low": {"1K": 0.02, "2K": 0.03}}, "per_ref": 0.008, "listed": 0.02},
+    "grok-imagine-image-2.0": {"prices": {"low": {"1K": 0.015, "2K": 0.02}, "medium": {"1K": 0.025, "2K": 0.03}},
+                               "per_ref": 0.001, "listed": 0.015},
+    "nano-banana-3": {"prices": {"low": {"1K": 0.02, "2K": 0.03, "4K": 0.045, "8K": 0.09}}, "listed": 0.02},
+    "gpt-image-2.6-sunburst": {"prices": _GPT_26, "per_ref": 0.006, "free_refs": 5, "listed": 0.04},
+    "gpt-image-2.6-flare": {"prices": _GPT_26, "per_ref": 0.006, "free_refs": 5, "listed": 0.04},
+    # one job = four pictures; ivg asks for fast mode ($0.055), the list shows relax ($0.045)
+    "midjourney": {"prices": {"low": {"1K": 0.055}}, "listed": 0.045},
 }
 
 
+def _kovapi_quality(model: str, prices: dict, usage: dict) -> str:
+    quality = usage.get("quality", "auto")
+    if quality in prices:
+        return quality
+    if model == "grok-imagine-image-2.0":
+        return "medium" if int(usage.get("refs", 0)) else "low"
+    return "medium" if "medium" in prices else "low"
+
+
 def kovapi_image_usd(model: str, usage: dict, table: dict | None = None) -> float:
-    prices = KOVAPI_IMAGE_TABLE.get(model)
-    if prices is None:
+    info = KOVAPI_IMAGE_TABLE.get(model)
+    if info is None:
         raise IvgError(f"No KovAPI price for {model}.", code="no_prices")
     refs = int(usage.get("refs", 0))
-    quality = usage.get("quality", "auto")
-    if quality not in ("low", "medium") or quality not in prices:
-        quality = "medium" if (refs and "medium" in prices) else "low"
-    tier = prices[quality].get(usage.get("resolution", "1K"))
+    prices = info["prices"]
+    tier = prices[_kovapi_quality(model, prices, usage)].get(usage.get("resolution", "1K"))
+    if model == "midjourney":
+        tier = prices["low"]["1K"]
     if tier is None:
         raise IvgError(f"KovAPI {model} has no {usage.get('resolution')} tier.", code="no_prices")
     shift = 0.0
@@ -157,5 +179,49 @@ def kovapi_image_usd(model: str, usage: dict, table: dict | None = None) -> floa
         if entry is None:
             raise IvgError(f"KovAPI no longer lists {model}.", code="route_unavailable")
         if entry.get("model_price"):
-            shift = float(entry["model_price"]) - prices["low"]["1K"]
-    return round(tier + shift + refs * prices["per_ref"], 4)
+            shift = float(entry["model_price"]) - info["listed"]
+    extra = max(0, refs - info.get("free_refs", 0)) * info.get("per_ref", 0.0)
+    return round(tier + shift + extra, 4)
+
+
+# Video: USD per second of output by resolution, or per clip. Jobs with reference videos follow each
+# model's own rule ("ref"): "sum" bills (output + reference seconds) at the "ref_rates" (or normal)
+# rate; ("max", f) bills rate x f x max(2 x output, output + reference seconds) (Kling).
+KOVAPI_VIDEO_TABLE = {
+    "veo-3.1": {"per_clip": {"720p": 0.20, "1080p": 0.22}},
+    "minimax-h3": {"rates": {"480p": 0.015, "768p": 0.025, "1080p": 0.036}, "ref": "sum"},
+    "gemini-omni-1.2-flash": {"rates": {"720p": 0.035, "1080p": 0.05, "4k": 0.10}},
+    "kling-4.0": {"rates": {"720p": 0.09, "1080p": 0.125}, "ref": ("max", 0.6)},
+    "kling-4.0-flash": {"rates": {"720p": 0.06}, "ref": ("max", 2 / 3)},
+    "seedance-2.5": {"rates": {"480p": 0.085, "720p": 0.19, "1080p": 0.46, "4k": 0.76}, "ref": "sum",
+                     "ref_rates": {"480p": 0.054, "720p": 0.115, "1080p": 0.28, "4k": 0.47}},
+    "seedance-2.5-flash": {"rates": {"480p": 0.06, "720p": 0.135}, "ref": "sum",
+                           "ref_rates": {"480p": 0.035, "720p": 0.08}},
+    "grok-imagine-video-1.5": {"rates": {"480p": 0.025, "720p": 0.04, "1080p": 0.06}},
+    "happywan": {"rates": {"480p": 0.0371, "720p": 0.0742, "1080p": 0.1485}, "ref": "sum"},
+}
+
+
+def kovapi_video_usd(model: str, spec: dict) -> float:
+    info = KOVAPI_VIDEO_TABLE.get(model)
+    if info is None:
+        raise IvgError(f"No KovAPI price for {model}.", code="no_prices")
+    resolution, seconds = spec["resolution"], spec["duration"]
+    if "per_clip" in info:
+        if resolution not in info["per_clip"]:
+            raise IvgError(f"KovAPI {model} has no {resolution}.", code="no_prices")
+        return info["per_clip"][resolution]
+    if resolution not in info["rates"]:
+        raise IvgError(f"KovAPI {model} has no {resolution}.", code="no_prices")
+    rate = info["rates"][resolution]
+    videos = [r for r in spec.get("refs") or [] if r["type"] == "video"]
+    if not videos or not info.get("ref"):
+        return round(rate * seconds, 4)
+    if any(r.get("seconds") is None for r in videos):
+        raise IvgError("can't measure the reference video length, which KovAPI bills", code="no_prices")
+    ref_seconds = sum(math.ceil(r["seconds"]) for r in videos)
+    rule = info["ref"]
+    if rule == "sum":
+        return round(info.get("ref_rates", info["rates"])[resolution] * (seconds + ref_seconds), 4)
+    _, factor = rule
+    return round(rate * factor * max(2 * seconds, seconds + ref_seconds), 4)

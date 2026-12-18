@@ -106,7 +106,8 @@ def _quote_view(spec: dict, quote: dict) -> dict:
         "route": quote["route"]["label"],
         "price": plan.money(quote["price"]),
         "zl": round(quote["zl"], 4),
-        "needs_confirmation": quote["over_limit"],
+        "needs_confirmation": quote["over_limit"] or quote.get("backup_only", False),
+        "backup_only": quote.get("backup_only", False),
         "alternatives": quote["alternatives"],
         "skipped": [{"route": s["label"], "why": s["why"]} for s in quote["skipped"]],
         "settings": {k: v for k, v in spec.items() if k not in ("kind", "model", "prompt", "refs", "out") and v not in (None, False)},
@@ -115,15 +116,20 @@ def _quote_view(spec: dict, quote: dict) -> dict:
 
 
 def _quote_text(q: dict) -> str:
-    lines = [f"{q['model']}: {q['price']} via {q['route']}" + ("  (over 3 zł: needs `ivg confirm`)" if q["needs_confirmation"] else "")]
+    if q.get("backup_only"):
+        note = "  (OpenPix can't take it, so this is the backup: needs `ivg confirm`)"
+    else:
+        note = "  (over 3 zł: needs `ivg confirm`)" if q["needs_confirmation"] else ""
+    lines = [f"{q['model']}: {q['price']} via {q['route']}" + note]
     if q["alternatives"]:
         main = [a for a in q["alternatives"] if not a.get("backup")]
         backup = [a for a in q["alternatives"] if a.get("backup")]
         if main:
             lines.append("  next cheapest: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in main))
         if backup:
+            how = ("automatic with key up to 3 zł per job or batch" if q["kind"] == "image" else "needs `ivg confirm`")
             lines.append("  after an uncharged failure: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in backup)
-                         + " (automatic with key up to 3 zł per job or batch)")
+                         + f" ({how})")
     for s in q["skipped"]:
         lines.append(f"  not {s['route']}: {', '.join(s['why'])}")
     return "\n".join(lines)
@@ -172,6 +178,8 @@ def _from_price(model: catalog.Model) -> str:
         caps, _ = catalog.video_caps()
         best = None
         for route in model.routes:
+            if route.backup:
+                continue
             c = catalog.caps_for(route, caps)
             if not c:
                 continue
@@ -265,6 +273,7 @@ def _model_detail(model: catalog.Model) -> dict:
             "line": route.label,
             "id": route.id,
             "stable": not route.risky,
+            "backup": route.backup,
             "note": route.note,
             "lengths": plan._ranges(c.get("durations") or []),
             "resolutions": c.get("resolutions"),
@@ -301,6 +310,8 @@ def _model_detail_text(d: dict) -> str:
         lines.append("  routes (ivg picks the cheapest that can do the job):" if len(d["routes"]) > 1 else "  route:")
         for r in d["routes"]:
             flag = "" if r["stable"] else " (may stop any time)"
+            if r.get("backup"):
+                flag = " (only after OpenPix fails, needs `ivg confirm`)"
             lines.append(f"    {r['line']}{flag}: {'; '.join(r['price'])}. {r['lengths']} s, {', '.join(r['resolutions'] or [])}, "
                          f"frames {r['frames']}, refs {r['max_refs']['image']}/{r['max_refs']['video']}/{r['max_refs']['audio']}"
                          + (", sound switch" if r["sound_switch"] else "") + (f". {r['note']}" if r["note"] else ""))
@@ -326,7 +337,9 @@ def cmd_prices(args, out: Out) -> int:
             rows.append({"model": model.id, "kind": "image", "route": model.routes[0].label, "price": [_from_price(model)]})
             for route in model.routes[1:]:
                 try:
-                    price = plan.money(plan.route_price({"kind": "image", "resolution": "1K", "quality": "low", "refs": []}, route)) + " per image at 1K"
+                    price = plan.money(plan.route_price({"kind": "image", "resolution": "1K", "quality": "low", "refs": []}, route))
+                    price += " per run (4 images)" if model.id == "mj-v8.2" else (
+                        " per image at 1K, low quality" if model.id.startswith("gpt") else " per image at 1K")
                 except IvgError as error:
                     price = str(error)
                 rows.append({"model": model.id, "kind": "image", "route": route.label, "backup": True,
@@ -334,17 +347,21 @@ def cmd_prices(args, out: Out) -> int:
         else:
             for route in model.routes:
                 rows.append({"model": model.id, "kind": "video", "route": route.label, "stable": not route.risky,
-                             "price": _route_rate(route, caps, table)})
+                             "backup": route.backup, "price": _route_rate(route, caps, table)})
     from ivg import rates
 
     cny = rates.rate("CNY")
-    text = [f"Prices ({price_source}); 1 OpenPix credit = ¥1 = {cny['pln']:.4f} zł (NBP {cny['date']})"]
+    usd = rates.rate("USD")
+    text = [f"Prices ({price_source}); 1 OpenPix credit = ¥1 = {cny['pln']:.4f} zł, KovAPI $1 = {usd['pln']:.4f} zł "
+            f"(NBP {cny['date']})"]
     last = None
     for r in rows:
         if r["model"] != last:
             text.append(r["model"])
             last = r["model"]
         flag = "" if r.get("stable", True) else " (may stop any time)"
+        if r["kind"] == "video" and r.get("backup"):
+            flag = " (only after OpenPix fails, needs `ivg confirm`)"
         text.append(f"  {r['route']}{flag}: {'; '.join(r['price'])}")
     out.emit({"source": price_source, "cny_pln": cny, "rows": rows}, "\n".join(text))
     return 0

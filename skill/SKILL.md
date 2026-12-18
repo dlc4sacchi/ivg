@@ -1,6 +1,6 @@
 ---
 name: ivg
-description: Make images and videos with the `ivg` CLI (Nano Banana 3, GPT Image 2.6, Midjourney, Seedream, Grok, MiniMax, Kling, Seedance, Gemini Omni, HappyWan). Use whenever the user wants an image, a video clip, an edit from reference images, a price for generation, or a batch of either.
+description: Make images and videos with the `ivg` CLI (Nano Banana 3, GPT Image 2.6, Midjourney, Seedream, Grok, MiniMax, Kling, Seedance, Gemini Omni, HappyWan, Veo 3.1). Use whenever the user wants an image, a video clip, an edit from reference images, a price for generation, or a batch of either.
 ---
 
 # ivg
@@ -37,8 +37,8 @@ ivg wait JOB_ID        # run this as a BACKGROUND command; it is silent until th
 
 - Reference files: local paths or https URLs with `-r`. Cite them in the prompt as `@image1`, `@video1`, `@audio1` in the order given; ivg converts them per model.
 - A video quoted over 3 zł waits for confirmation. Show the user the price, and after they agree run `ivg confirm JOB_ID`. If the user already approved this spend in chat, pass `--approved-in-chat "<their words>"` instead.
-- For Seedream 5.5 and Grok Imagine Image 2.0, ivg automatically uses KovAPI after a clear OpenPix rejection or uncharged or refunded failure if the key is configured and the revised job or batch total is at most 3 zł. Do not start a second job.
-- For a backup above 3 zł, unclear billing, or a switch between video lines, show the proposed price and wait for approval before `ivg confirm JOB_ID`. Use `ivg drop JOB_ID` to decline.
+- Every model except Veo 3.1 runs on OpenPix and has a KovAPI backup (Veo 3.1 runs on KovAPI). For images, ivg switches to KovAPI by itself after a clear OpenPix rejection or an uncharged or refunded failure, if the job or batch total stays at most 3 zł. Do not start a second job.
+- Every other switch waits as `needs_confirmation` with the new price: any video line change or video backup, an image backup above 3 zł or with unclear billing, and a job OpenPix can't take at all. Show the user the price and run `ivg confirm JOB_ID` only after they agree; `ivg drop JOB_ID` declines.
 - A job in state `unknown` may have been charged. Never re-run it blindly: tell the user, check `ivg balance`. If it only ran past its time limit, ivg keeps checking it for 24 hours and saves it if it finishes; `ivg status ID` checks now.
 - Batches: a JSON array of jobs with the same keys as the flags (`model`, `prompt`, `refs`, `duration`, `out`, ...; `kind` if no model). `ivg price --batch file.json` to quote, `ivg batch file.json` to run (one `ivg confirm b-...` if videos total over 3 zł), then `ivg wait b-...` in the background.
 - Other commands: `ivg jobs`, `ivg status ID`, `ivg result ID`, `ivg prices`, `ivg balance`.

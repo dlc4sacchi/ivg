@@ -125,12 +125,15 @@ def _check_mj(spec: dict) -> str | None:
     return None
 
 
-# KovAPI is only a backup for these two models (decided 2026-12-18): when OpenPix fails the job,
-# the engine checks billing and the spending limit before switching. Prices: kovapi.com docs, 2026-12-18.
-KOVAPI_SEEDREAM = Route("seedream-5.5", "KovAPI (backup)", provider="kovapi", backup=True,
-                        note="1K or 2K, fixed aspect ratios")
-KOVAPI_GROK = Route("grok-imagine-image-2.0", "KovAPI (backup)", provider="kovapi", backup=True,
-                    note="1K or 2K, up to 3 reference images")
+# KovAPI is a backup for every model it also sells (2026-12-18). It is used only after the OpenPix
+# route failed: images switch automatically within the spending limit (see engine._auto_backup),
+# videos wait for `ivg confirm`. Veo 3.1 is KovAPI's own. Limits and prices: docs.kovapi.com, 2026-12-18.
+def _kov_backup(call_id: str, note: str) -> Route:
+    return Route(call_id, "KovAPI (backup)", provider="kovapi", backup=True, note=note)
+
+
+KOVAPI_SEEDREAM = _kov_backup("seedream-5.5", "1K or 2K, fixed aspect ratios")
+KOVAPI_GROK = _kov_backup("grok-imagine-image-2.0", "1K or 2K, up to 3 reference images")
 
 IMAGE_MODELS = [
     Model(
@@ -145,7 +148,8 @@ IMAGE_MODELS = [
             Param("resolution", "choice", "Output size tier.", choices=["1K", "2K", "4K", "8K"], default="2K"),
         ],
         refs={"image": 14, "video": 0, "audio": 0},
-        routes=[Route("gemini-nano-banana-3", "OpenPix Banana group")],
+        routes=[Route("gemini-nano-banana-3", "OpenPix Banana group"),
+                _kov_backup("nano-banana-3", "1K to 8K, up to 14 reference images")],
         notes=["Reference images: up to 14 (OpenPix tested 15).", "Output may be JPEG."],
     ),
     *[
@@ -165,7 +169,8 @@ IMAGE_MODELS = [
                 Param("background", "choice", "transparent gives a PNG with a transparent background.", choices=["transparent", "opaque", "auto"]),
             ],
             refs={"image": 10, "video": 0, "audio": 0},
-            routes=[Route(f"gpt-image-2.6-{variant}-1k", "OpenPix GPT 1K group")],
+            routes=[Route(f"gpt-image-2.6-{variant}-1k", "OpenPix GPT 1K group"),
+                    _kov_backup(f"gpt-image-2.6-{variant}", "png/jpeg/webp (no GIF), price rises with quality")],
             notes=["Made at native 1K and enlarged up to 4096 px.", "GIF: text only, about 438 px, about 9 frames."],
             check=_check_gpt,
         )
@@ -232,7 +237,8 @@ IMAGE_MODELS = [
             Param("dw", "int", "Detail reference weight.", min=0, max=100),
         ],
         refs={"image": 5, "video": 0, "audio": 0},
-        routes=[Route("mj-v8.2", "OpenPix Midjourney group")],
+        routes=[Route("mj-v8.2", "OpenPix Midjourney group"),
+                _kov_backup("midjourney", "fast mode; prompt with settings under 1024 characters; oref/dref/sref as https links")],
         notes=["Prompt characters + 110 per reference image: at most 3000.", "Fixed 1K output."],
         check=_check_mj,
     ),
@@ -347,7 +353,7 @@ VIDEO_MODELS = [
         default=True,
         params=_video_params("2-15, 20 or 30 seconds.", 6),
         refs={"image": 9, "video": 3, "audio": 3},
-        routes=[Route("MiniMax-H3", "OpenPix video group")],
+        routes=[Route("MiniMax-H3", "OpenPix video group"), _kov_backup("minimax-h3", "4-15 s, 768p")],
         notes=[
             "Resolution is automatic: 768p up to 15 s, 672p at 20 or 30 s.",
             "Above 8 s only 16:9 or 9:16.",
@@ -364,7 +370,8 @@ VIDEO_MODELS = [
         summary="3-15 s, 720p to 4K at one price per clip.",
         params=_video_params("3-15 seconds.", 5),
         refs={"image": 10, "video": 3, "audio": 0},
-        routes=[Route("gemini-omni-1.2-flash", "OpenPix video group")],
+        routes=[Route("gemini-omni-1.2-flash", "OpenPix video group"),
+                _kov_backup("gemini-omni-1.2-flash", "up to 3 reference images, no reference videos")],
         notes=["16:9 or 9:16 only.", "Start frame, or start + end."],
     ),
     Model(
@@ -375,7 +382,7 @@ VIDEO_MODELS = [
         summary="Very cheap 5 s clips (6 s with reference images), 720p, sound switch.",
         params=_video_params("5 s, or 6 s with reference images.", 5),
         refs={"image": 10, "video": 0, "audio": 0},
-        routes=[Route("kling-v4.0", "OpenPix video group")],
+        routes=[Route("kling-v4.0", "OpenPix video group"), _kov_backup("kling-4.0", "sound always on")],
         notes=["In prompts write @image1; ivg turns it into Kling's image_1.", "Content-moderation failures are not refunded (since 2026-12-04)."],
         check=_check_kling(6, (5,)),
     ),
@@ -387,7 +394,7 @@ VIDEO_MODELS = [
         summary="Very cheap 5 or 10 s clips (11 s with reference images), 720p.",
         params=_video_params("5 or 10 s, or 11 s with reference images.", 5),
         refs={"image": 10, "video": 0, "audio": 0},
-        routes=[Route("kling-v4.0-flash", "OpenPix video group")],
+        routes=[Route("kling-v4.0-flash", "OpenPix video group"), _kov_backup("kling-4.0-flash", "no start frame, sound always on")],
         notes=["Start frame only (no end frame).", "Content-moderation failures are not refunded (since 2026-12-04)."],
         check=_check_kling(11, (5, 10)),
     ),
@@ -402,7 +409,7 @@ VIDEO_MODELS = [
             5,
         ),
         refs={"image": 30, "video": 10, "audio": 10},
-        routes=SEEDANCE_LINES,
+        routes=[*SEEDANCE_LINES, _kov_backup("seedance-2.5", "no start/end frames, sound always on")],
         notes=[
             "Reference videos: each 2-30 s, 30 s in total.",
             "Lines E and Y may stop any time; when prices tie a stable line wins.",
@@ -422,7 +429,7 @@ VIDEO_MODELS = [
             [],
         ),
         refs={"image": 10, "video": 5, "audio": 5},
-        routes=FLASH_LINES,
+        routes=[*FLASH_LINES, _kov_backup("seedance-2.5-flash", "no start/end frames, sound always on")],
         notes=["At most 20 reference files in total.", "Reference videos: each 2-30 s, 30 s in total."],
         check=_check_seedance,
     ),
@@ -434,7 +441,8 @@ VIDEO_MODELS = [
         summary="4-15 s, 480p-1080p, many aspect ratios, priced per second.",
         params=_video_params("4-15 seconds.", 6),
         refs={"image": 14, "video": 0, "audio": 0},
-        routes=[Route("grok-imagine-video-1.5", "OpenPix Grok group")],
+        routes=[Route("grok-imagine-video-1.5", "OpenPix Grok group"),
+                _kov_backup("grok-imagine-video-1.5", "references only (no start frame), up to 7 images")],
         notes=["Start frame only.", "1080p pixel size varies with aspect ratio."],
     ),
     Model(
@@ -445,9 +453,22 @@ VIDEO_MODELS = [
         summary="Long clips: 4-45 s, 480p-1080p, up to 50 reference images.",
         params=_video_params("4-45 seconds.", 5),
         refs={"image": 50, "video": 0, "audio": 10},
-        routes=[Route("happywan", "OpenPix Alibaba group")],
+        routes=[Route("happywan", "OpenPix Alibaba group"), _kov_backup("happywan", "sound always on")],
         notes=["Reference audio needs at least one reference image.", "At most 50 reference files in total."],
         check=_check_happywan,
+    ),
+    Model(
+        id="veo-3.1",
+        kind="video",
+        name="Veo 3.1",
+        maker="Google",
+        summary="8 s clips with sound, 720p or 1080p, one price per clip. Runs on KovAPI.",
+        params=_video_params("Always 8 seconds.", 8),
+        refs={"image": 3, "video": 0, "audio": 0},
+        routes=[Route("veo-3.1", "KovAPI", provider="kovapi")],
+        notes=["16:9 or 9:16 only. Sound is always on.",
+               "Start frame, or start + end (720p only); or 1-3 reference images.",
+               "Usually ready in 1-3 minutes."],
     ),
 ]
 
@@ -508,14 +529,58 @@ def video_caps(refresh: bool = False) -> tuple[dict, str]:
     return by_id, source
 
 
+def _kov(durations, resolutions, aspects, *, first=False, last=False, images=0, videos=0, audio=0,
+         video_seconds=0, **extra) -> dict:
+    """A KovAPI video model's limits, in the same shape as OpenPix's /v1/videos/models."""
+    return {
+        "durations": list(durations), "resolutions": resolutions, "aspect_ratios": aspects,
+        "generate_audio": [], "audio_always": True, "text_to_video": True,
+        "media": {
+            "first_frame": first, "last_frame": last, "last_frame_alone": False,
+            "reference_image": {"max": images} if images else None,
+            "reference_video": {"max": videos} if videos else None,
+            "reference_audio": {"max": audio} if audio else None,
+        },
+        "ref_video_seconds": video_seconds,
+        **extra,
+    }
+
+
+# From docs.kovapi.com/<model> (2026-12-18), with ivg's resolution names (KovAPI wants "720P").
+KOVAPI_VIDEO_CAPS = {
+    "veo-3.1": _kov([8], ["720p", "1080p"], ["16:9", "9:16"], first=True, last=True, images=3,
+                    last_frame_resolution="720p"),
+    "minimax-h3": _kov(range(4, 16), ["768p"], ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9"],
+                       first=True, last=True, images=9, videos=3, audio=3, video_seconds=15),
+    "gemini-omni-1.2-flash": _kov(range(3, 16), ["720p", "1080p", "4k"], ["16:9", "9:16"], first=True, last=True,
+                                  images=3, frames_max_duration=10),
+    "kling-4.0": _kov(range(3, 31), ["720p", "1080p"], ["16:9", "9:16", "1:1", "21:9"], first=True, last=True,
+                      images=10, videos=5, video_seconds=30),
+    "kling-4.0-flash": _kov(range(3, 21), ["720p"], ["16:9", "9:16", "1:1", "21:9"], images=10, videos=5,
+                            video_seconds=20),
+    "seedance-2.5": _kov(range(4, 31), ["480p", "720p", "1080p", "4k"], ["16:9", "9:16", "1:1", "4:3", "3:4", "adaptive"],
+                         images=30, videos=10, audio=10, video_seconds=30),
+    "seedance-2.5-flash": _kov(range(4, 31), ["480p", "720p"], ["16:9", "9:16", "1:1", "4:3", "3:4"],
+                               images=10, videos=5, audio=5, video_seconds=30),
+    "grok-imagine-video-1.5": _kov(range(4, 16), ["480p", "720p", "1080p"], ["16:9", "9:16", "1:1", "4:3", "3:4"],
+                                   images=7),
+    "happywan": _kov(range(2, 46), ["480p", "720p", "1080p"], ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+                     images=50, videos=10, audio=10, video_seconds=45),
+}
+
+
 def caps_for(route: Route, caps: dict) -> dict | None:
+    if route.provider == "kovapi":
+        return KOVAPI_VIDEO_CAPS.get(route.call_id)
     return caps.get(route.caps_key())
 
 
 def model_video_limits(model: Model, caps: dict) -> dict:
-    """Union of a video model's route limits, for `ivg models`."""
+    """Union of a video model's main route limits (backups never widen what a model can do)."""
     durations, resolutions, aspects, audio = set(), [], [], set()
     for route in model.routes:
+        if route.backup:
+            continue
         c = caps_for(route, caps)
         if not c:
             continue
@@ -562,4 +627,6 @@ def convert_tags(prompt: str, style: str) -> str:
         return TAG.sub(lambda m: f"{m.group(1).lower()}_{m.group(2)}", prompt)
     if style == "words":
         return TAG.sub(lambda m: f"{m.group(1).lower()} {m.group(2)}", prompt)
+    if style == "kovapi":
+        return TAG.sub(lambda m: f"@{m.group(1).title()}{m.group(2)}", prompt)
     return TAG.sub(lambda m: f"@{m.group(1).lower()}{m.group(2)}", prompt)

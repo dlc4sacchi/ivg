@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from ivg import catalog, pricing, rates
 from ivg.catalog import Model, Param, Route
-from ivg.paths import IvgError
+from ivg.paths import IvgError, has_kovapi_key
 from ivg.refs import parse_ref
 
 CONFIRM_ZL = 3.0
@@ -276,7 +277,10 @@ def route_problems(spec: dict, route: Route, caps: dict) -> list[str]:
                 why.append(f"reference {kind} needs a reference image")
     if spec.get("audio") is not None:
         switch = c.get("generate_audio") or []
-        if not switch:
+        if c.get("audio_always"):
+            if spec["audio"] == "off":
+                why.append("sound is always on")
+        elif not switch:
             why.append("no sound switch")
         elif (spec["audio"] == "on") not in switch:
             why.append(f"sound can't be {spec['audio']}")
@@ -287,36 +291,95 @@ def route_problems(spec: dict, route: Route, caps: dict) -> list[str]:
             if ref["type"] == "video" and ref.get("pixels") and ref["pixels"] < route.min_ref_video_pixels:
                 why.append("reference videos must be at least ~640x640 pixels")
                 break
+    if route.provider == "kovapi":
+        why += kovapi_video_problems(spec, route, c)
     return why
 
 
-KOVAPI_IMAGE_ASPECTS = {
-    "seedream-5.5": {"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"},
-    "grok-imagine-image-2.0": {"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "2:1", "1:2"},
+# Reference video length per clip on KovAPI (seconds), from its docs.
+KOVAPI_REF_VIDEO_SECONDS = {"minimax-h3": (2, 15), "kling-4.0": (3, 30), "kling-4.0-flash": (3, 30),
+                            "seedance-2.5": (2, 30), "seedance-2.5-flash": (2, 30), "happywan": (2, 45)}
+
+
+def kovapi_video_problems(spec: dict, route: Route, c: dict) -> list[str]:
+    why = []
+    refs = spec["refs"]
+    images = sum(1 for r in refs if r["type"] == "image")
+    videos = [r for r in refs if r["type"] == "video"]
+    frames = spec.get("first_frame") or spec.get("last_frame")
+    if frames and c.get("frames_max_duration") and spec["duration"] > c["frames_max_duration"]:
+        why.append(f"start/end frames only up to {c['frames_max_duration']} s")
+    if spec.get("last_frame") and c.get("last_frame_resolution") and spec["resolution"] != c["last_frame_resolution"]:
+        why.append(f"an end frame only at {c['last_frame_resolution']}")
+    if route.call_id == "grok-imagine-video-1.5":
+        if images >= 2 and spec["duration"] > 10:
+            why.append("with 2 or more reference images at most 10 s")
+        if images and spec["resolution"] == "1080p":
+            why.append("1080p is text-to-video only")
+    if videos:
+        low, high = KOVAPI_REF_VIDEO_SECONDS.get(route.call_id, (0, 1e9))
+        known = [r["seconds"] for r in videos if r.get("seconds") is not None]
+        if any(not low <= x <= high for x in known):
+            why.append(f"reference videos must each be {low}-{high} s")
+        if c.get("ref_video_seconds") and sum(known) > c["ref_video_seconds"] + 0.5:
+            why.append(f"reference videos at most {c['ref_video_seconds']} s in total")
+        if any(r.get("bytes", 0) > 50 * 1024 * 1024 for r in videos):
+            why.append("reference videos up to 50 MB each")
+        if any(r.get("mime") not in (None, "video/mp4", "video/quicktime") for r in videos):
+            why.append("reference videos must be MP4 or MOV")
+    if any(r["type"] == "audio" and r.get("local") for r in refs):
+        why.append("reference audio must be an https link")
+    return why
+
+
+_GPT_KOV_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "9:16", "16:9", "4:5", "5:4", "1:2", "2:1", "9:21", "21:9", "1:3", "3:1"}
+KOVAPI_IMAGE_RULES = {
+    "seedream-5.5": {"resolutions": {"1K", "2K"}, "refs": 10,
+                     "aspects": {"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"}},
+    "grok-imagine-image-2.0": {"resolutions": {"1K", "2K"}, "refs": 3,
+                               "aspects": {"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "2:1", "1:2"}},
+    "nano-banana-3": {"resolutions": {"1K", "2K", "4K", "8K"}, "refs": 14,
+                      "aspects": {"1:1", "3:4", "2:3", "9:16", "4:3", "3:2", "16:9", "4:5", "5:4", "21:9",
+                                  "1:4", "4:1", "1:8", "8:1"}},
+    "gpt-image-2.6-sunburst": {"resolutions": {"1K", "2K", "4K"}, "refs": 16, "aspects": _GPT_KOV_ASPECTS},
+    "gpt-image-2.6-flare": {"resolutions": {"1K", "2K", "4K"}, "refs": 16, "aspects": _GPT_KOV_ASPECTS},
+    "mj-v8.2": {"refs": 5},
 }
-KOVAPI_IMAGE_REFS = {"seedream-5.5": 10, "grok-imagine-image-2.0": 3}
+MJ_KOVAPI_PROMPT_LIMIT = 1024
 
 
 def image_route_problems(spec: dict, route: Route) -> list[str]:
-    """Why a (backup) image route can't take this job."""
+    """Why a KovAPI image route can't take this job."""
     if route.provider != "kovapi":
         return []
+    rules = KOVAPI_IMAGE_RULES.get(spec["model"], {})
     why = []
-    if spec.get("resolution") not in ("1K", "2K"):
-        why.append("only 1K or 2K")
-    if spec.get("size"):
+    if "resolutions" in rules and spec.get("resolution") not in rules["resolutions"]:
+        why.append(f"only {'/'.join(sorted(rules['resolutions']))}")
+    if spec.get("size") and spec["size"] != "auto":
         why.append("no exact pixel size")
-    if spec.get("aspect") not in KOVAPI_IMAGE_ASPECTS.get(spec["model"], set()):
+    if "aspects" in rules and not spec.get("size") and spec.get("aspect") not in rules["aspects"]:
         why.append(f"no aspect {spec.get('aspect')}")
-    cap = KOVAPI_IMAGE_REFS.get(spec["model"], 0)
-    if len(spec.get("refs") or []) > cap:
-        why.append(f"at most {cap} reference images")
+    if len(spec.get("refs") or []) > rules.get("refs", 0):
+        why.append(f"at most {rules.get('refs', 0)} reference images")
+    if spec.get("format") == "gif":
+        why.append("no GIF")
+    if spec["model"] == "mj-v8.2":
+        from ivg.engine import mj_prompt  # the prompt KovAPI would get, settings included
+
+        sref = str(spec.get("sref") or "")
+        if any(isinstance(spec.get(k), dict) and spec[k].get("local") for k in ("oref", "dref")) or \
+                (sref and Path(sref).expanduser().is_file()):
+            why.append("oref/dref/sref images must be https links")
+        if len(mj_prompt(spec)) >= MJ_KOVAPI_PROMPT_LIMIT:
+            why.append(f"prompt with settings must be under {MJ_KOVAPI_PROMPT_LIMIT} characters")
     return why
 
 
 def route_price(spec: dict, route: Route, table: dict | None = None) -> dict:
     if route.provider == "kovapi":
-        usd = pricing.kovapi_image_usd(route.call_id, image_usage(spec))
+        usd = (pricing.kovapi_video_usd(route.call_id, spec) if spec["kind"] == "video"
+               else pricing.kovapi_image_usd(route.call_id, image_usage(spec)))
         zl, rate = rates.to_pln(usd, "USD")
         return {"amount": usd, "currency": "USD", "zl": round(zl, 4), "rate": rate}
     usage = {"seconds": spec["duration"], "resolution": spec["resolution"]} if spec["kind"] == "video" else image_usage(spec)
@@ -332,6 +395,8 @@ def candidate_routes(spec: dict, model: Model) -> tuple[list[dict], list[dict]]:
     viable, skipped = [], []
     for index, route in enumerate(model.routes):
         why = route_problems(spec, route, caps) if spec["kind"] == "video" else image_route_problems(spec, route)
+        if route.provider == "kovapi" and not has_kovapi_key():
+            why = ["no KovAPI key set up (~/.config/ivg/kovapi-key)"] + why
         if why:
             skipped.append({"route": route.id, "label": route.label, "why": why})
             continue
@@ -364,30 +429,27 @@ def quote(spec: dict, exclude: set[str] | None = None) -> dict:
         viable = [r for r in viable if r["route"] not in exclude]
         skipped += [{"route": r["route"], "label": r["label"], "why": ["already tried"]} for r in tried]
     else:
-        # a first attempt never goes to a backup route
+        # a first attempt goes to a backup route only when no main route can take the job,
+        # and then only after `ivg confirm` (see backup_only below)
         backups = [r for r in viable if r["backup"]]
-        viable = [r for r in viable if not r["backup"]]
-        if not viable:
-            skipped += [{"route": r["route"], "label": r["label"], "why": ["backup, only after the main route fails"]}
-                        for r in backups]
-        else:
-            viable += backups
+        main = [r for r in viable if not r["backup"]]
+        viable = main + backups
     if not viable:
         lines = "; ".join(f"{s['label']}: {', '.join(s['why'])}" for s in skipped)
-        main = [r for r in model.routes if not r.backup]
-        if len(main) == 1 and len([x for x in skipped if not x["why"][0].startswith("backup")]) == 1:
+        if len(model.routes) == 1 and len(skipped) == 1:
             raise IvgError(f"{model.name} can't do this: {', '.join(skipped[0]['why'])}.", code="no_route", skipped=skipped)
         raise IvgError(f"No route of {model.name} can do this job. {lines}", code="no_route", skipped=skipped)
     best = viable[0]
     needs = spec["kind"] == "video" and best["price"]["zl"] > CONFIRM_ZL
     return {
+        "backup_only": not exclude and best["backup"],
         "model": model.id,
         "route": {k: best[k] for k in ("route", "label", "provider", "call_id", "risky", "note")},
         "price": best["price"],
         "zl": best["price"]["zl"],
         "over_limit": needs,
         "alternatives": [{"label": r["label"], "zl": r["price"]["zl"], "risky": r["risky"], "backup": r["backup"]}
-                         for r in viable[1:4]],
+                         for r in [x for x in viable[1:] if not x["backup"]][:3] + [x for x in viable[1:] if x["backup"]]],
         "skipped": skipped,
     }
 

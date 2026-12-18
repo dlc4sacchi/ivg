@@ -20,7 +20,7 @@ from ivg import catalog, media, net, plan, store
 from ivg.openpix import OpenPix, Rejected, Uncertain
 from ivg.paths import IvgError, default_output_dir, has_kovapi_key
 
-MAX_INFLIGHT = {("openpix", "video"): 4, ("openpix", "image"): 6, ("kovapi", "image"): 4}
+MAX_INFLIGHT = {("openpix", "video"): 4, ("openpix", "image"): 6, ("kovapi", "image"): 4, ("kovapi", "video"): 4}
 VIDEO_RUNNING_LIMIT = 6 * 3600
 IMAGE_RUNNING_LIMIT = 45 * 60
 # A job past its running limit becomes `unknown`, but ivg keeps asking about it
@@ -73,8 +73,15 @@ def create_job(spec: dict, *, approved_in_chat: str | None = None, batch: str | 
         "remote": {},
         "events": [],
     }
-    provider = quote["route"]["provider"]
-    if kind == "image":
+    if quote.get("backup_only") and not approved_in_chat and not hold:
+        skipped = "; ".join(f"{s['label']}: {', '.join(s['why'])}" for s in quote["skipped"])
+        job["state"] = "needs_confirmation"
+        job["attention"] = {
+            "reason": "backup_only",
+            "message": f"OpenPix can't take this job ({skipped}). {quote['route']['label']} can, at "
+                       f"{plan.money(quote['price'])}. Run `ivg confirm {job['id']}` to send it there, or `ivg drop {job['id']}`.",
+        }
+    elif kind == "image":
         job["approval"] = {"how": "image (no confirmation needed)"}
     elif approved_in_chat:
         job["approval"] = {"how": "approved in chat", "text": approved_in_chat, "at": _now()}
@@ -211,7 +218,7 @@ def _submit(job: dict) -> dict:
     job["state"] = "submitting"
     try:
         if provider == "kovapi":
-            return _submit_kovapi_image(job)
+            return _submit_kovapi(job)
         if kind == "image":
             return _submit_image(job)
         return _submit_video(job)
@@ -570,9 +577,39 @@ def _receipt_reason(receipt: dict) -> str:
     return str(error or receipt.get("message") or "rejected")[:400]
 
 
+def mj_prompt(spec: dict) -> str:
+    """Midjourney prompt with its settings written as --flags, the way KovAPI takes them."""
+    parts = [catalog.convert_tags(spec["prompt"], "words")]
+    flags = [("aspect", "ar"), ("quality", "q"), ("stylize", "s"), ("chaos", "c"), ("weird", "w"), ("exp", "exp"),
+             ("seed", "seed"), ("iw", "iw"), ("ow", "ow"), ("sw", "sw"), ("sv", "sv"), ("dw", "dw")]
+    for key, flag in flags:
+        if spec.get(key) is not None:
+            parts.append(f"--{flag} {spec[key]}")
+    for key in ("raw", "tile"):
+        if spec.get(key):
+            parts.append(f"--{key}")
+    if spec.get("negative_prompt"):
+        parts.append(f"--no {spec['negative_prompt']}")
+    for key in ("oref", "dref"):
+        ref = spec.get(key)
+        if isinstance(ref, dict):
+            parts.append(f"--{key} {ref.get('url') or ref['src']}")
+    if spec.get("sref"):
+        parts.append(f"--sref {spec['sref']}")
+    parts.append("--v 8.2")
+    return " ".join(parts)
+
+
 def build_kovapi_image_request(job: dict) -> dict:
-    """KovAPI image job (Seedream 5.5 or Grok Imagine Image 2.0), used only as a backup."""
+    """KovAPI image job (a backup route)."""
     spec = job["spec"]
+    model = spec["model"]
+    refs = [_data_url(r) for r in spec["refs"]]
+    if model == "mj-v8.2":
+        body = {"model": job["route"]["call_id"], "prompt": mj_prompt(spec), "speed": "fast", "n": 1}
+        if refs:
+            body["images"] = refs
+        return body
     body = {
         "model": job["route"]["call_id"],
         "prompt": catalog.convert_tags(spec["prompt"], "words"),
@@ -580,25 +617,68 @@ def build_kovapi_image_request(job: dict) -> dict:
         "resolution": spec["resolution"],
         "n": 1,
     }
-    if spec["model"] == "grok-imagine-image-2.0":
+    if model == "grok-imagine-image-2.0":
         quality = spec.get("quality", "auto")
         body["quality"] = quality if quality in ("low", "medium") else ("medium" if spec["refs"] else "low")
-    if spec["refs"]:
-        body["images"] = [_data_url(r) for r in spec["refs"]]
+    if model.startswith("gpt-image-2.6"):
+        if spec.get("size") == "auto":
+            body["size"] = "auto"
+        quality = spec.get("quality", "max")
+        body["quality"] = "medium" if quality == "auto" else quality
+        body["output_format"] = spec.get("format", "png")
+        for key in ("complexity", "background"):
+            if spec.get(key):
+                body[key] = spec[key]
+    if refs:
+        body["images"] = refs
     return body
 
 
-def _submit_kovapi_image(job: dict) -> dict:
+# KovAPI video models that take image_role (others treat every image as a reference).
+KOVAPI_IMAGE_ROLE = {"veo-3.1", "minimax-h3", "gemini-omni-1.2-flash", "kling-4.0"}
+
+
+def build_kovapi_video_request(job: dict) -> dict:
+    spec, call_id = job["spec"], job["route"]["call_id"]
+    style = "words" if call_id.startswith("kling") else "kovapi"
+    resolution = spec["resolution"] if call_id == "veo-3.1" else spec["resolution"].upper()
+    body = {
+        "model": call_id,
+        "prompt": catalog.convert_tags(spec["prompt"], style),
+        "duration": spec["duration"],
+        "resolution": resolution,
+        "size": spec["aspect"],
+    }
+    refs = spec["refs"]
+    if spec.get("first_frame") or spec.get("last_frame"):
+        body["images"] = [_data_url(f) for f in (spec.get("first_frame"), spec.get("last_frame")) if f]
+        body["image_role"] = "first_frame"
+    else:
+        images = [_data_url(r) for r in refs if r["type"] == "image"]
+        if images:
+            body["images"] = images
+        if refs and call_id in KOVAPI_IMAGE_ROLE:
+            body["image_role"] = "reference"
+        videos = [_data_url(r) for r in refs if r["type"] == "video"]
+        if videos:
+            body["video_references"] = videos
+        audio = [r["url"] for r in refs if r["type"] == "audio"]
+        if audio:
+            body["audio_reference"] = audio
+    return body
+
+
+def _submit_kovapi(job: dict) -> dict:
     from ivg.kovapi import KovAPI
 
     client = KovAPI()
-    body = build_kovapi_image_request(job)
+    body = build_kovapi_image_request(job) if job["kind"] == "image" else build_kovapi_video_request(job)
     job["remote"] = {"sending": True, "sent_at": _now()}
     store.save(job)
-    kov_id = client.submit_image(body)
+    kov_id = client.submit(job["kind"], body)
     job["remote"].update({"kov_id": kov_id, "sending": False})
     job["state"] = "running"
-    job["next_check"] = _now() + 5
+    job["next_check"] = _now() + (5 if job["kind"] == "image" else 10)
     _event(job, f"sent to KovAPI, job {kov_id}")
     store.save(job)
     return job
@@ -609,7 +689,7 @@ def _submit_kovapi_image(job: dict) -> dict:
 
 def _poll_once(job: dict) -> dict:
     if job["route"]["provider"] == "kovapi":
-        return _poll_kovapi_image(job)
+        return _poll_kovapi(job)
     return _poll_image(job) if job["kind"] == "image" else _poll_video(job)
 
 
@@ -714,27 +794,31 @@ def _poll_video(job: dict) -> dict:
     return job
 
 
-def _poll_kovapi_image(job: dict) -> dict:
+def _poll_kovapi(job: dict) -> dict:
     from ivg.kovapi import KovAPI
 
-    data = KovAPI().image_job(job["remote"]["kov_id"])
+    data = KovAPI().job(job["kind"], job["remote"]["kov_id"])
     status = data.get("status")
-    job["remote"]["status"] = status
+    remote = job["remote"]
+    remote["status"] = status
+    remote["queue_position"] = data.get("queue_position")
     if status == "succeeded":
         items = [d for d in (data.get("data") or []) if isinstance(d, dict) and (d.get("url") or d.get("b64_json"))]
         if not items:
             job["state"] = "failed"
-            job["error"] = "KovAPI finished without an image."
+            job["error"] = "KovAPI finished without a result."
             store.save(job)
             return job
-        job["remote"]["usage"] = {k: v for k, v in (data.get("usage") or {}).items() if isinstance(v, (int, float, str))}
-        return _deliver(job, items=items)
+        remote["usage"] = {k: v for k, v in (data.get("usage") or {}).items() if isinstance(v, (int, float, str))}
+        if job["kind"] == "image":
+            return _deliver(job, items=items)
+        return _deliver(job, video_url=items[0]["url"])
     if status == "failed":
         error = data.get("error") or {}
         code = error.get("code") if isinstance(error, dict) else error
         message = error.get("message") if isinstance(error, dict) else ""
         return _line_failed(job, f"KovAPI failed the job (refunded): {code or ''} {message or ''}".strip())
-    job["next_check"] = _now() + 4
+    job["next_check"] = _now() + (4 if job["kind"] == "image" else 10)
     store.save(job)
     return job
 
@@ -767,7 +851,8 @@ def _unique(path: Path) -> Path:
     raise IvgError(f"Too many files named like {path}.", code="output")
 
 
-def _finish(job: dict, items: list[dict] | None = None, video_id: str | None = None) -> dict:
+def _finish(job: dict, items: list[dict] | None = None, video_id: str | None = None,
+            video_url: str | None = None) -> dict:
     files = []
     if job["kind"] == "image":
         blobs = []
@@ -799,7 +884,10 @@ def _finish(job: dict, items: list[dict] | None = None, video_id: str | None = N
             files.append({"path": str(target), "sha256": digest, "bytes": target.stat().st_size, "check": check})
     else:
         target = _unique(_targets(job, 1, "mp4")[0])
-        digest = OpenPix().video_download(video_id, target, job["remote"].get("official_video_url"))
+        if video_url:
+            digest = net.download(video_url, target, check_head=net.sniff_mp4, timeout=180)
+        else:
+            digest = OpenPix().video_download(video_id, target, job["remote"].get("official_video_url"))
         check = media.check_video(target, job["spec"])
         grid = media.frame_grid(target, target.with_name(target.stem + ".grid.jpg"), check["got"].get("duration"))
         files.append({"path": str(target), "sha256": digest, "bytes": target.stat().st_size, "check": check,

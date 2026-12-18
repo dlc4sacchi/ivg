@@ -6,7 +6,7 @@ It was built for one person's agent setup, so some choices are opinionated: pric
 
 ## What it does
 
-- **One interface, many models.** Images: Nano Banana 3, GPT Image 2.6 (Sunburst, Flare), Grok Imagine Image, Seedream 5.5, Midjourney v8.2. Videos: MiniMax H3, Gemini Omni Flash, Kling 4.0 and 4.0 Flash, Seedance 2.5 and 2.5 Flash, Grok Imagine Video, HappyWan. `ivg models` lists them and `ivg models MODEL` shows every setting and limit.
+- **One interface, many models.** Images: Nano Banana 3, GPT Image 2.6 (Sunburst, Flare), Grok Imagine Image, Seedream 5.5, Midjourney v8.2. Videos: MiniMax H3, Gemini Omni Flash, Kling 4.0 and 4.0 Flash, Seedance 2.5 and 2.5 Flash, Grok Imagine Video, HappyWan, Veo 3.1. `ivg models` lists them and `ivg models MODEL` shows every setting and limit.
 - **Cheapest working route.** Seedance has several provider lines with different prices and limits. ivg drops the lines that can't do the job (length, resolution, reference count, frames, audio) and picks the cheapest. Stable lines win ties.
 - **Live prices.** Read from the providers' public price lists and converted at the day's NBP exchange rate. `ivg price ...` quotes one job, `ivg price --batch file.json` a batch, `ivg prices` the whole rate card.
 - **Spending guard.** A video quoted over 3 zł waits for `ivg confirm`, unless the user already approved it in chat (`--approved-in-chat "<their words>"`, recorded in the receipt). Switching video lines still requires confirmation.
@@ -18,7 +18,7 @@ It was built for one person's agent setup, so some choices are opinionated: pric
 ## Providers
 
 - **[OpenPix](https://openpix.cc)** is the main provider for every model. Prices are in OpenPix credits (1 credit = ¥1).
-- **[KovAPI](https://kovapi.com)** is only a backup for Seedream 5.5 and Grok Imagine Image 2.0, at about twice the price. With a configured key, ivg switches automatically after a clear rejection or an uncharged or refunded failure. If the revised job or batch total exceeds 3 zł, it waits for `ivg confirm`. Uncertain submissions are never retried automatically. KovAPI prices are in USD.
+- **[KovAPI](https://kovapi.com)** runs Veo 3.1 and is the backup route for every other model it also sells, usually at a higher price. A backup is used only when OpenPix fails a job or can't take it. Images switch automatically after a clear rejection or an uncharged or refunded failure, if the job or batch total stays at most 3 zł; otherwise, and for every video, the job waits for `ivg confirm` with the KovAPI price. Uncertain submissions are never retried automatically. KovAPI prices are in USD; the daily check compares them with KovAPI's published list.
 
 ## Install
 
@@ -33,7 +33,7 @@ Keys live in `~/.config/ivg/` (directory 700, files 600) and never in the repo:
 |---|---|
 | `openpix-key-<hostname>` or `openpix-key` | OpenPix API key (or env `IVG_OPENPIX_KEY`) |
 | `openpix-account.json` | `{"username": ..., "password": ...}`, only for `ivg balance` |
-| `kovapi-key` | KovAPI key, optional, for the Seedream / Grok image backup (or env `IVG_KOVAPI_KEY`) |
+| `kovapi-key` | KovAPI key, needed for Veo 3.1 and the backup routes (or env `IVG_KOVAPI_KEY`) |
 
 Then start the worker and save the first price baseline:
 
