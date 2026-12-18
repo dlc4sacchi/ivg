@@ -127,12 +127,35 @@ def grok_image_credits(usage: dict) -> float:
     return math.ceil(round(total * 1000, 6)) / 1000
 
 
-def kovapi_price_usd(model: str = "seedance-2.5-30s", table: dict | None = None) -> float:
+# KovAPI image prices in USD, from its model docs (2026-12-18). The live price list only gives the
+# 1K low price (model_price); the other tiers keep the documented gap above it.
+KOVAPI_IMAGE_TABLE = {
+    "seedream-5.5": {"low": {"1K": 0.02, "2K": 0.03}, "per_ref": 0.008},
+    "grok-imagine-image-2.0": {"low": {"1K": 0.015, "2K": 0.02}, "medium": {"1K": 0.025, "2K": 0.03}, "per_ref": 0.001},
+}
+
+
+def kovapi_image_usd(model: str, usage: dict, table: dict | None = None) -> float:
+    prices = KOVAPI_IMAGE_TABLE.get(model)
+    if prices is None:
+        raise IvgError(f"No KovAPI price for {model}.", code="no_prices")
+    refs = int(usage.get("refs", 0))
+    quality = usage.get("quality", "auto")
+    if quality not in ("low", "medium") or quality not in prices:
+        quality = "medium" if (refs and "medium" in prices) else "low"
+    tier = prices[quality].get(usage.get("resolution", "1K"))
+    if tier is None:
+        raise IvgError(f"KovAPI {model} has no {usage.get('resolution')} tier.", code="no_prices")
+    shift = 0.0
     if table is None:
-        table, _ = kovapi_table()
-    entry = find_entry(table, model)
-    if entry is None:
-        raise IvgError(f"KovAPI no longer lists {model}.", code="route_unavailable")
-    groups = entry.get("enable_groups") or ["default"]
-    ratio = float((table.get("group_ratio") or {}).get(groups[0], 1))
-    return round(float(entry.get("model_price", 0)) * ratio, 4)
+        try:
+            table, _ = kovapi_table()
+        except IvgError:
+            table = None  # KovAPI unreachable and nothing cached: use the documented prices
+    if table is not None:
+        entry = find_entry(table, model)
+        if entry is None:
+            raise IvgError(f"KovAPI no longer lists {model}.", code="route_unavailable")
+        if entry.get("model_price"):
+            shift = float(entry["model_price"]) - prices["low"]["1K"]
+    return round(tier + shift + refs * prices["per_ref"], 4)

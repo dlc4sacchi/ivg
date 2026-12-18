@@ -92,8 +92,6 @@ def _raw_video(args) -> dict:
         "first_frame": args.first_frame,
         "last_frame": args.last_frame,
     }
-    if args.kovapi:
-        raw["kovapi"] = True
     return {k: v for k, v in raw.items() if v is not None}
 
 
@@ -119,7 +117,13 @@ def _quote_view(spec: dict, quote: dict) -> dict:
 def _quote_text(q: dict) -> str:
     lines = [f"{q['model']}: {q['price']} via {q['route']}" + ("  (over 3 zł: needs `ivg confirm`)" if q["needs_confirmation"] else "")]
     if q["alternatives"]:
-        lines.append("  next cheapest: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in q["alternatives"]))
+        main = [a for a in q["alternatives"] if not a.get("backup")]
+        backup = [a for a in q["alternatives"] if a.get("backup")]
+        if main:
+            lines.append("  next cheapest: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in main))
+        if backup:
+            lines.append("  if it fails, ivg offers: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in backup)
+                         + " (needs `ivg confirm`)")
     for s in q["skipped"]:
         lines.append(f"  not {s['route']}: {', '.join(s['why'])}")
     return "\n".join(lines)
@@ -225,6 +229,13 @@ def _model_detail(model: catalog.Model) -> dict:
         if model.id == "grok-imagine-image-2.0":
             data["price"] += " (low 1K; medium/2K/references cost more, see notes)"
             data["notes"] = model.notes + ["Low: 1K ¥0.070, 1.5K ¥0.070, 2K ¥0.083. Medium: ¥0.083 / ¥0.094 / ¥0.105."]
+        backup = next((r for r in model.routes if r.backup), None)
+        if backup:
+            try:
+                data["backup"] = {"line": backup.label, "note": backup.note,
+                                  "price": plan.money(plan.route_price(spec, backup)) + " at 1K"}
+            except IvgError as error:
+                data["backup"] = {"line": backup.label, "note": backup.note, "price": f"(price unavailable: {error})"}
         data["usage"] = f'ivg image --model {model.id} --prompt "..." [--ref FILE|URL]... [--out DIR|FILE]'
         return data
     caps, caps_source = catalog.video_caps()
@@ -263,9 +274,6 @@ def _model_detail(model: catalog.Model) -> dict:
             "price": _route_rate(route, caps, table),
         })
     data["routes"] = routes
-    if model.id == "seedance-2.5":
-        data["kovapi"] = {"line": catalog.KOVAPI_ROUTE.label, "how": "--kovapi (only when the user asks)",
-                          "limits": "4-30 s, 720p, 16:9 or 9:16, no start/end frames, max 9 images, 10 videos (30 s total), 10 audio (needs an image)"}
     data["usage"] = (f'ivg video --model {model.id} --prompt "..." [--duration N] [--resolution R] [--aspect A] '
                      "[--ref FILE|URL]... [--first-frame F] [--last-frame F] [--out DIR|FILE]")
     return data
@@ -296,9 +304,9 @@ def _model_detail_text(d: dict) -> str:
             lines.append(f"    {r['line']}{flag}: {'; '.join(r['price'])}. {r['lengths']} s, {', '.join(r['resolutions'] or [])}, "
                          f"frames {r['frames']}, refs {r['max_refs']['image']}/{r['max_refs']['video']}/{r['max_refs']['audio']}"
                          + (", sound switch" if r["sound_switch"] else "") + (f". {r['note']}" if r["note"] else ""))
-    if d.get("kovapi"):
-        k = d["kovapi"]
-        lines.append(f"  {k['line']}: {k['how']}. {k['limits']}.")
+    if d.get("backup"):
+        b = d["backup"]
+        lines.append(f"  backup: {b['line']} {b['price']} ({b['note']}); only offered after OpenPix fails, runs after `ivg confirm`.")
     if d["kind"] == "image" and d["id"] != "mj-v8.2":
         lines.append("  model settings not listed as flags go in --param key=value")
     if d["id"] == "mj-v8.2":
@@ -316,19 +324,17 @@ def cmd_prices(args, out: Out) -> int:
             continue
         if model.kind == "image":
             rows.append({"model": model.id, "kind": "image", "route": model.routes[0].label, "price": [_from_price(model)]})
+            for route in model.routes[1:]:
+                try:
+                    price = plan.money(plan.route_price({"kind": "image", "resolution": "1K", "quality": "low", "refs": []}, route)) + " per image at 1K"
+                except IvgError as error:
+                    price = str(error)
+                rows.append({"model": model.id, "kind": "image", "route": route.label, "backup": True,
+                             "price": [price + ", only after OpenPix fails and `ivg confirm`"]})
         else:
             for route in model.routes:
                 rows.append({"model": model.id, "kind": "video", "route": route.label, "stable": not route.risky,
                              "price": _route_rate(route, caps, table)})
-    if (args.kind in (None, "video")) and store_has_kovapi():
-        try:
-            route = catalog.KOVAPI_ROUTE
-            usd = pricing.kovapi_price_usd()
-            zl, _ = plan.rates.to_pln(usd, "USD")
-            rows.append({"model": "seedance-2.5 --kovapi", "kind": "video", "route": route.label, "stable": True,
-                         "price": [f"720p ${usd:.2f} = {zl:.2f} zł per clip (4-30 s)"]})
-        except IvgError:
-            pass
     from ivg import rates
 
     cny = rates.rate("CNY")
@@ -361,7 +367,7 @@ def cmd_price(args, out: Out) -> int:
             view["index"] = index
             quotes.append(view)
             total += q["zl"]
-            if kind == "video" and q["route"]["provider"] != "kovapi":
+            if kind == "video":
                 video_total += q["zl"]
         result = {"jobs": quotes, "total_zl": round(total, 2), "video_zl": round(video_total, 2),
                   "needs_confirmation": video_total > plan.CONFIRM_ZL}
@@ -504,13 +510,13 @@ def cmd_batch(args, out: Out) -> int:
             problems.append(f"#{index}: {error}")
     if problems:
         raise IvgError("Batch not started, fix these first: " + " | ".join(problems), code="bad_batch")
-    video_zl = sum(q["zl"] for s, q in specs if s["kind"] == "video" and q["route"]["provider"] != "kovapi")
+    video_zl = sum(q["zl"] for s, q in specs if s["kind"] == "video")
     total_zl = sum(q["zl"] for _, q in specs)
     hold = video_zl > plan.CONFIRM_ZL and not args.approved_in_chat
     batch_id = store.new_id("b")
     jobs = []
     for spec, q in specs:
-        held = hold and spec["kind"] == "video" and q["route"]["provider"] != "kovapi"
+        held = hold and spec["kind"] == "video"
         job = engine.create_job(spec, approved_in_chat=args.approved_in_chat, batch=batch_id, hold=held, quote=q)
         jobs.append(job)
     store.insert_batch({"id": batch_id, "jobs": [j["id"] for j in jobs], "total_zl": round(total_zl, 4),
@@ -699,7 +705,6 @@ def _video_args(p: argparse.ArgumentParser):
     p.add_argument("--ref", "-r", action="append", help="Reference image/video/audio: file or https URL. Repeat. Cite as @image1 @video1 @audio1.")
     p.add_argument("--first-frame", help="Start frame image (file or https URL).")
     p.add_argument("--last-frame", help="End frame image (file or https URL).")
-    p.add_argument("--kovapi", action="store_true", help="seedance-2.5 on KovAPI Special. Only when the user asks for it.")
     p.add_argument("--out", "-o", help="Output folder, or file path. Default ~/ivg-output/YYYY-MM-DD/.")
 
 

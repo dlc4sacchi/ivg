@@ -51,18 +51,6 @@ def default_output_dir() -> Path:
     return output_root() / dt.date.today().isoformat()
 
 
-def gws_command() -> str:
-    """The Google Workspace CLI used for KovAPI reference links.
-
-    `IVG_GWS_COMMAND`, else the first line of `~/.config/ivg/gws-command`, else `gws`.
-    """
-    value = os.environ.get("IVG_GWS_COMMAND", "").strip()
-    path = config_dir() / "gws-command"
-    if not value and path.is_file():
-        value = (path.read_text(encoding="utf-8").strip().splitlines() or [""])[0].strip()
-    return value or "gws"
-
-
 def _read_secret(names: list[str], env: str) -> str | None:
     value = os.environ.get(env, "").strip()
     if value:

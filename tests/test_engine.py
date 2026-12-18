@@ -193,30 +193,53 @@ def test_batch_hold_and_confirm(fake, tmp_path, capsys):
     assert len([c for c in fake.calls if c[0] == "video_submit"]) == 2
 
 
-def test_kovapi_body(media_dir):
-    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "like @image1 moves like @video1", "kovapi": True,
-                            "duration": 30, "aspect": "9:16",
-                            "refs": [str(media_dir / "face.png"), str(media_dir / "clip.mp4")]})
-    job = {"spec": spec, "remote": {}}
-    shared = []
+def test_kovapi_image_body(media_dir):
+    spec = plan.image_spec({"model": "grok-imagine-image-2.0", "prompt": "put @image1 on @image2", "aspect": "16:9",
+                            "resolution": "2K", "refs": [str(media_dir / "face.png")] * 2})
+    job = {"spec": spec, "route": {"call_id": "grok-imagine-image-2.0", "provider": "kovapi"}}
+    body = engine.build_kovapi_image_request(job)
+    assert body["model"] == "grok-imagine-image-2.0" and body["size"] == "16:9" and body["resolution"] == "2K"
+    assert body["prompt"] == "put image 1 on image 2"
+    assert body["quality"] == "medium"
+    assert len(body["images"]) == 2 and body["images"][0].startswith("data:image/png;base64,")
 
-    def share(path, mime):
-        shared.append(path)
-        return {"file_id": "f1", "url": "https://drive.usercontent.google.com/download?id=f1&export=download&confirm=t"}
 
-    import ivg.store as st
-    st_save = st.save
-    st.save = lambda j: j
-    try:
-        body = engine.build_kovapi_request(job, share=share)
-    finally:
-        st.save = st_save
-    assert body["model"] == "seedance-2.5-30s" and body["resolution"] == "720P" and body["size"] == "9:16"
-    assert body["prompt"] == "like @Image1 moves like @Video1"
-    assert body["images"][0].startswith("data:image/png;base64,")
-    assert body["video_references"][0].startswith("https://drive.usercontent.google.com/")
-    assert job["remote"]["drive"] == ["f1"]
-    assert "audio" not in body
+def test_openpix_failure_offers_kovapi_then_runs_after_confirm(fake, monkeypatch, media_dir, tmp_path):
+    def refuse(self, body, edit):
+        FakeOpenPix.calls.append(("image_submit", body, edit))
+        raise Rejected(422, "upstream_error request_rejected", "upstream_error")
+
+    class FakeKov:
+        sent = []
+
+        def __init__(self, key=None):
+            pass
+
+        def submit_image(self, body):
+            FakeKov.sent.append(body)
+            return "img_1"
+
+        def image_job(self, job_id):
+            return {"status": "succeeded", "data": [{"url": "https://img.kovapi.com/i/x.png"}]}
+
+    def fake_download(url, dest, **kw):
+        shutil.copy(media_dir / "face.png", dest)
+        return "sha"
+
+    import ivg.kovapi as kovapi
+
+    monkeypatch.setattr(FakeOpenPix, "image_submit", refuse)
+    monkeypatch.setattr(kovapi, "KovAPI", FakeKov)
+    monkeypatch.setattr(engine.net, "download", fake_download)
+    spec = plan.image_spec({"model": "seedream-5.5", "prompt": "a poster", "resolution": "2K", "out": str(tmp_path)})
+    job = engine.create_job(spec)
+    job = engine.step(job["id"], force=True)
+    assert job["state"] == "needs_confirmation" and job["attention"]["reason"] == "fallback"
+    assert "KovAPI" in job["attention"]["message"] and not FakeKov.sent
+    engine.confirm(job["id"], "ok use kovapi")
+    job = run(job["id"])
+    assert job["state"] == "done", job.get("error")
+    assert job["route"]["provider"] == "kovapi" and len(FakeKov.sent) == 1
 
 
 def test_kling_body(media_dir):

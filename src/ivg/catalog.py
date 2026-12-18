@@ -54,6 +54,7 @@ class Route:
     note: str = ""
     max_refs_total: int | None = None
     min_ref_video_pixels: int | None = None
+    backup: bool = False  # used only after the main route failed, and only after `ivg confirm`
 
     @property
     def id(self) -> str:
@@ -124,6 +125,13 @@ def _check_mj(spec: dict) -> str | None:
     return None
 
 
+# KovAPI is only a backup for these two models (decided 2026-12-18): when OpenPix fails the job,
+# the agent is offered the KovAPI price and must `ivg confirm` it. Prices: kovapi.com docs, 2026-12-18.
+KOVAPI_SEEDREAM = Route("seedream-5.5", "KovAPI (backup)", provider="kovapi", backup=True,
+                        note="1K or 2K, fixed aspect ratios")
+KOVAPI_GROK = Route("grok-imagine-image-2.0", "KovAPI (backup)", provider="kovapi", backup=True,
+                    note="1K or 2K, up to 3 reference images")
+
 IMAGE_MODELS = [
     Model(
         id="nano-banana-3",
@@ -178,7 +186,7 @@ IMAGE_MODELS = [
             Param("quality", "choice", "auto = low without references, medium with them.", choices=["auto", "low", "medium"], default="auto"),
         ],
         refs={"image": 5, "video": 0, "audio": 0},
-        routes=[Route("grok-imagine-image-2.0", "OpenPix Grok group")],
+        routes=[Route("grok-imagine-image-2.0", "OpenPix Grok group"), KOVAPI_GROK],
         notes=["Each reference image adds ¥0.0125."],
     ),
     Model(
@@ -193,7 +201,7 @@ IMAGE_MODELS = [
             Param("size", "size", "Exact pixels WxH, each side 1-4096, ratio between 1:3 and 3:1. Overrides aspect/resolution."),
         ],
         refs={"image": 10, "video": 0, "audio": 0},
-        routes=[Route("seedream-5.5", "OpenPix Seedream group")],
+        routes=[Route("seedream-5.5", "OpenPix Seedream group"), KOVAPI_SEEDREAM],
         notes=["Reference images: 10 with aspect auto or 1:1, otherwise 9."],
         check=_check_seedream,
     ),
@@ -319,19 +327,6 @@ FLASH_LINES = [
     Route("JM-seedance-2.5-flash-720p-满参", "JM Flash 720p", note="via the Jimeng app", max_refs_total=20),
 ]
 
-KOVAPI_ROUTE = Route("seedance-2.5-30s", "KovAPI Seedance 2.5 Special", provider="kovapi", note="only with --kovapi")
-
-# KovAPI Special limits, as decided 2026-12-14 (docs disagree on 9 vs 30 images).
-KOVAPI_LIMITS = {
-    "durations": list(range(4, 31)),
-    "resolutions": ["720p"],
-    "aspects": ["16:9", "9:16"],
-    "images": 9,
-    "videos": 10,
-    "audios": 10,
-}
-
-
 def _video_params(durations_help: str, default_duration: int, extra: list[Param] | None = None) -> list[Param]:
     return [
         Param("duration", "int", durations_help, default=default_duration),
@@ -405,9 +400,6 @@ VIDEO_MODELS = [
         params=_video_params(
             "4-30 seconds.",
             5,
-            [
-                Param("kovapi", "bool", "Use KovAPI's Seedance 2.5 Special (720p, 16:9/9:16, no start/end frames, max 9 images). Only when the user says so."),
-            ],
         ),
         refs={"image": 30, "video": 10, "audio": 10},
         routes=SEEDANCE_LINES,
@@ -516,31 +508,7 @@ def video_caps(refresh: bool = False) -> tuple[dict, str]:
     return by_id, source
 
 
-def kovapi_caps() -> dict:
-    return {
-        "id": "seedance-2.5-30s",
-        "text_to_video": True,
-        "needs": None,
-        "durations": KOVAPI_LIMITS["durations"],
-        "resolutions": KOVAPI_LIMITS["resolutions"],
-        "aspect_ratios": KOVAPI_LIMITS["aspects"],
-        "generate_audio": [],
-        "media": {
-            "first_frame": False,
-            "last_frame": False,
-            "last_frame_alone": False,
-            "reference_image": {"min": 1, "max": KOVAPI_LIMITS["images"]},
-            "reference_video": {"min": 1, "max": KOVAPI_LIMITS["videos"]},
-            "reference_video_needs_image": False,
-            "reference_audio": {"min": 1, "max": KOVAPI_LIMITS["audios"]},
-            "reference_audio_needs_image": True,
-        },
-    }
-
-
 def caps_for(route: Route, caps: dict) -> dict | None:
-    if route.provider == "kovapi":
-        return kovapi_caps()
     return caps.get(route.caps_key())
 
 
@@ -592,6 +560,6 @@ def convert_tags(prompt: str, style: str) -> str:
     """Turn the agent's @image1/@video1/@audio1 into a provider's own style."""
     if style == "kling":
         return TAG.sub(lambda m: f"{m.group(1).lower()}_{m.group(2)}", prompt)
-    if style == "kovapi":
-        return TAG.sub(lambda m: f"@{m.group(1).capitalize()}{m.group(2)}", prompt)
+    if style == "words":
+        return TAG.sub(lambda m: f"{m.group(1).lower()} {m.group(2)}", prompt)
     return TAG.sub(lambda m: f"@{m.group(1).lower()}{m.group(2)}", prompt)

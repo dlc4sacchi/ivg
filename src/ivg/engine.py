@@ -20,7 +20,7 @@ from ivg import catalog, media, net, plan, store
 from ivg.openpix import OpenPix, Rejected, Uncertain
 from ivg.paths import IvgError, default_output_dir
 
-MAX_INFLIGHT = {("openpix", "video"): 4, ("openpix", "image"): 6, ("kovapi", "video"): 2}
+MAX_INFLIGHT = {("openpix", "video"): 4, ("openpix", "image"): 6, ("kovapi", "image"): 4}
 VIDEO_RUNNING_LIMIT = 6 * 3600
 IMAGE_RUNNING_LIMIT = 45 * 60
 # A job past its running limit becomes `unknown`, but ivg keeps asking about it
@@ -76,8 +76,6 @@ def create_job(spec: dict, *, approved_in_chat: str | None = None, batch: str | 
     provider = quote["route"]["provider"]
     if kind == "image":
         job["approval"] = {"how": "image (no confirmation needed)"}
-    elif provider == "kovapi":
-        job["approval"] = {"how": "kovapi (no confirmation needed)"}
     elif approved_in_chat:
         job["approval"] = {"how": "approved in chat", "text": approved_in_chat, "at": _now()}
     elif hold:
@@ -148,7 +146,6 @@ def drop(job_id: str) -> list[dict]:
         job["state"] = "dropped"
         _event(job, "dropped")
         store.save(job)
-        _cleanup(job)
     return [job]
 
 
@@ -216,7 +213,7 @@ def _submit(job: dict) -> dict:
     job["state"] = "submitting"
     try:
         if provider == "kovapi":
-            return _submit_kovapi(job)
+            return _submit_kovapi_image(job)
         if kind == "image":
             return _submit_image(job)
         return _submit_video(job)
@@ -230,7 +227,6 @@ def _submit(job: dict) -> dict:
         job["error"] = f"Could not prepare the job, nothing was charged: {error}"
         _event(job, job["error"])
         store.save(job)
-        _cleanup(job)
         return job
 
 
@@ -274,7 +270,6 @@ def _unknown(job: dict, why: str, late: bool = False) -> dict:
         )
     _event(job, "unknown: " + why)
     store.save(job)
-    _cleanup(job)
     return job
 
 
@@ -285,14 +280,12 @@ def _refused(job: dict, error: Rejected) -> dict:
         job["error"] = f"Not enough balance on {job['route']['provider']}: top up, then run the job again. ({error.message})"
         _event(job, job["error"])
         store.save(job)
-        _cleanup(job)
         return job
     if error.status in (401, 403):
         job["state"] = "failed"
         job["error"] = f"The {job['route']['provider']} key was refused ({error.message})."
         _event(job, job["error"])
         store.save(job)
-        _cleanup(job)
         return job
     if error.status == 429:
         job["state"] = "queued"
@@ -307,7 +300,7 @@ def _line_failed(job: dict, reason: str) -> dict:
     model = catalog.MODELS[job["spec"]["model"]]
     job.setdefault("tried", []).append(job["route"]["route"])
     _event(job, reason)
-    if job["kind"] == "video" and job["route"]["provider"] == "openpix" and len(model.routes) > 1:
+    if len(model.routes) > 1:
         try:
             nxt = plan.quote(job["spec"], exclude=set(job["tried"]))
         except IvgError:
@@ -326,7 +319,6 @@ def _line_failed(job: dict, reason: str) -> dict:
     job["state"] = "failed"
     job["error"] = reason
     store.save(job)
-    _cleanup(job)
     return job
 
 
@@ -546,58 +538,35 @@ def _receipt_reason(receipt: dict) -> str:
     return str(error or receipt.get("message") or "rejected")[:400]
 
 
-def build_kovapi_request(job: dict, share=None) -> dict:
+def build_kovapi_image_request(job: dict) -> dict:
+    """KovAPI image job (Seedream 5.5 or Grok Imagine Image 2.0), used only as a confirmed backup."""
     spec = job["spec"]
     body = {
-        "model": "seedance-2.5-30s",
-        "prompt": catalog.convert_tags(spec["prompt"], "kovapi"),
-        "duration": spec["duration"],
+        "model": job["route"]["call_id"],
+        "prompt": catalog.convert_tags(spec["prompt"], "words"),
         "size": spec["aspect"],
-        "resolution": "720P",
+        "resolution": spec["resolution"],
+        "n": 1,
     }
-    images = [_data_url(r) for r in spec["refs"] if r["type"] == "image"]
-    if images:
-        body["images"] = images
-    drive_files = job.setdefault("remote", {}).setdefault("drive", [])
-    for kind, field in (("video", "video_references"), ("audio", "audio_reference")):
-        urls = []
-        for ref in spec["refs"]:
-            if ref["type"] != kind:
-                continue
-            if ref.get("local"):
-                if share is None:
-                    urls.append("<drive link>")
-                    continue
-                shared = share(Path(ref["path"]), ref["mime"])
-                drive_files.append(shared["file_id"])
-                store.save(job)
-                urls.append(shared["url"])
-            else:
-                urls.append(ref["url"])
-        if urls:
-            body[field] = urls
+    if spec["model"] == "grok-imagine-image-2.0":
+        quality = spec.get("quality", "auto")
+        body["quality"] = quality if quality in ("low", "medium") else ("medium" if spec["refs"] else "low")
+    if spec["refs"]:
+        body["images"] = [_data_url(r) for r in spec["refs"]]
     return body
 
 
-def _submit_kovapi(job: dict) -> dict:
-    from ivg import drive
+def _submit_kovapi_image(job: dict) -> dict:
     from ivg.kovapi import KovAPI
 
     client = KovAPI()
-    balance = client.balance_usd()
-    if balance < job["price"]["amount"]:
-        job["state"] = "failed"
-        job["error"] = f"KovAPI balance is empty (${balance:.2f} left, a clip costs ${job['price']['amount']:.2f})."
-        _event(job, job["error"])
-        store.save(job)
-        return job
-    body = build_kovapi_request(job, share=drive.share_file)
-    job["remote"].update({"sending": True, "sent_at": _now()})
+    body = build_kovapi_image_request(job)
+    job["remote"] = {"sending": True, "sent_at": _now()}
     store.save(job)
-    kov_id = client.submit(body)
+    kov_id = client.submit_image(body)
     job["remote"].update({"kov_id": kov_id, "sending": False})
     job["state"] = "running"
-    job["next_check"] = _now() + 15
+    job["next_check"] = _now() + 5
     _event(job, f"sent to KovAPI, job {kov_id}")
     store.save(job)
     return job
@@ -606,11 +575,15 @@ def _submit_kovapi(job: dict) -> dict:
 # ---------------------------------------------------------------- polling
 
 
-def _poll(job: dict) -> dict:
+def _poll_once(job: dict) -> dict:
     if job["route"]["provider"] == "kovapi":
-        return _poll_kovapi(job)
+        return _poll_kovapi_image(job)
+    return _poll_image(job) if job["kind"] == "image" else _poll_video(job)
+
+
+def _poll(job: dict) -> dict:
     # Always ask first: a job that finished just before the limit must not be given up on.
-    job = _poll_image(job) if job["kind"] == "image" else _poll_video(job)
+    job = _poll_once(job)
     if job["state"] != "running":
         return job
     age = _now() - (job["remote"].get("sent_at") or job["created"])
@@ -626,7 +599,7 @@ def _late_poll(job: dict) -> dict:
     error = job.get("error")
     job["state"] = "running"
     try:
-        job = _poll_image(job) if job["kind"] == "image" else _poll_video(job)
+        job = _poll_once(job)
     except net.NetworkError:
         job["state"] = "running"
     if job["state"] == "running":
@@ -661,11 +634,7 @@ def _poll_image(job: dict) -> dict:
         message = error.get("message") if isinstance(error, dict) else error
         billing = (task.get("billing") or {}).get("status")
         charge = " (not charged)" if billing == "not_charged" else f" (billing: {billing})" if billing else ""
-        job["state"] = "failed"
-        job["error"] = f"{job['route']['label']}: {status}: {message or 'no reason given'}{charge}"
-        _event(job, job["error"])
-        store.save(job)
-        return job
+        return _line_failed(job, f"{job['route']['label']}: {status}: {message or 'no reason given'}{charge}")
     delay = task.get("poll_after_ms", 3000)
     job["next_check"] = _now() + (min(30, max(1, delay / 1000)) if isinstance(delay, (int, float)) else 3)
     store.save(job)
@@ -711,48 +680,29 @@ def _poll_video(job: dict) -> dict:
     return job
 
 
-def _poll_kovapi(job: dict) -> dict:
+def _poll_kovapi_image(job: dict) -> dict:
     from ivg.kovapi import KovAPI
 
-    client = KovAPI()
-    data = client.job(job["remote"]["kov_id"])
+    data = KovAPI().image_job(job["remote"]["kov_id"])
     status = data.get("status")
-    job["remote"].update({"status": status, "queue_position": data.get("queue_position"), "eta_seconds": data.get("eta_seconds")})
+    job["remote"]["status"] = status
     if status == "succeeded":
-        url = ((data.get("data") or [{}])[0]).get("url")
-        job["remote"]["usage"] = {k: v for k, v in (data.get("usage") or {}).items() if isinstance(v, (int, float, str))}
-        if not url:
+        items = [d for d in (data.get("data") or []) if isinstance(d, dict) and (d.get("url") or d.get("b64_json"))]
+        if not items:
             job["state"] = "failed"
-            job["error"] = "KovAPI finished without a video link."
+            job["error"] = "KovAPI finished without an image."
             store.save(job)
-            _cleanup(job)
             return job
-        return _deliver(job, kov_url=url)
+        job["remote"]["usage"] = {k: v for k, v in (data.get("usage") or {}).items() if isinstance(v, (int, float, str))}
+        return _deliver(job, items=items)
     if status == "failed":
         error = data.get("error") or {}
         code = error.get("code") if isinstance(error, dict) else error
         message = error.get("message") if isinstance(error, dict) else ""
-        job["state"] = "failed"
-        job["error"] = f"KovAPI failed the job (refunded): {code or ''} {message or ''}".strip()
-        _event(job, job["error"])
-        store.save(job)
-        _cleanup(job)
-        return job
-    job["next_check"] = _now() + 10
+        return _line_failed(job, f"KovAPI failed the job (refunded): {code or ''} {message or ''}".strip())
+    job["next_check"] = _now() + 4
     store.save(job)
     return job
-
-
-def _cleanup(job: dict) -> None:
-    files = (job.get("remote") or {}).get("drive") or []
-    if not files:
-        return
-    from ivg import drive
-
-    left = [f for f in files if not drive.delete(f)]
-    job["remote"]["drive"] = left
-    job["remote"]["drive_deleted"] = len(files) - len(left)
-    store.save(job)
 
 
 # ------------------------------------------------------------- finishing
@@ -783,7 +733,7 @@ def _unique(path: Path) -> Path:
     raise IvgError(f"Too many files named like {path}.", code="output")
 
 
-def _finish(job: dict, items: list[dict] | None = None, video_id: str | None = None, kov_url: str | None = None) -> dict:
+def _finish(job: dict, items: list[dict] | None = None, video_id: str | None = None) -> dict:
     files = []
     if job["kind"] == "image":
         blobs = []
@@ -815,12 +765,7 @@ def _finish(job: dict, items: list[dict] | None = None, video_id: str | None = N
             files.append({"path": str(target), "sha256": digest, "bytes": target.stat().st_size, "check": check})
     else:
         target = _unique(_targets(job, 1, "mp4")[0])
-        if kov_url:
-            from ivg.kovapi import KovAPI
-
-            digest = KovAPI().download(kov_url, target)
-        else:
-            digest = OpenPix().video_download(video_id, target, job["remote"].get("official_video_url"))
+        digest = OpenPix().video_download(video_id, target, job["remote"].get("official_video_url"))
         check = media.check_video(target, job["spec"])
         grid = media.frame_grid(target, target.with_name(target.stem + ".grid.jpg"), check["got"].get("duration"))
         files.append({"path": str(target), "sha256": digest, "bytes": target.stat().st_size, "check": check,
@@ -834,7 +779,6 @@ def _finish(job: dict, items: list[dict] | None = None, video_id: str | None = N
     job["result"]["receipt"] = str(receipt)
     store.save(job)
     _write_receipt(job, receipt)
-    _cleanup(job)
     return job
 
 
@@ -852,7 +796,6 @@ def _deliver(job: dict, **where) -> dict:
                             f"for {DOWNLOAD_GIVE_UP // 60} minutes: {error}")
             _event(job, job["error"])
             store.save(job)
-            _cleanup(job)
             return job
         job["next_check"] = _now() + DOWNLOAD_RETRY
         _event(job, f"download failed, retrying: {str(error)[:200]}")

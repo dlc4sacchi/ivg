@@ -1,15 +1,12 @@
-"""KovAPI client: only Seedance 2.5 Special (seedance-2.5-30s), opt-in via --kovapi."""
+"""KovAPI client. Used only as a confirmed backup for Seedream 5.5 and Grok Imagine Image 2.0."""
 
 from __future__ import annotations
-
-from pathlib import Path
 
 from ivg import net
 from ivg.openpix import Rejected, Uncertain, _error_text
 from ivg.paths import kovapi_key
 
 BASE = "https://kovapi.com"
-MODEL = "seedance-2.5-30s"
 
 
 class KovAPI:
@@ -22,14 +19,14 @@ class KovAPI:
             raise net.NetworkError(f"KovAPI usage HTTP {status}")
         return float((data.get("balance") or {}).get("usd", 0))
 
-    def submit(self, body: dict) -> str:
-        """POST once; returns the job id. Raises Rejected or Uncertain."""
+    def submit_image(self, body: dict) -> str:
+        """POST once; returns the job id. Raises Rejected (nothing charged) or Uncertain (may have been taken)."""
         try:
-            reply = net.call("POST", f"{BASE}/v1/videos/generations", key=self.key, json_body=body, timeout=240,
+            reply = net.call("POST", f"{BASE}/v1/images/generations", key=self.key, json_body=body, timeout=180,
                              max_bytes=4 * 1024 * 1024)
         except net.NetworkError as error:
             raise Uncertain(str(error)) from error
-        if reply.status in (200, 202):
+        if reply.status in (200, 201, 202):
             job_id = reply.json().get("id")
             if isinstance(job_id, str) and job_id:
                 return job_id
@@ -39,11 +36,8 @@ class KovAPI:
         message, code = _error_text(reply)
         raise Rejected(reply.status, message, code)
 
-    def job(self, job_id: str) -> dict:
-        status, data = net.get_json(f"{BASE}/v1/videos/jobs/{job_id}", key=self.key)
+    def image_job(self, job_id: str) -> dict:
+        status, data = net.get_json(f"{BASE}/v1/images/jobs/{job_id}", key=self.key)
         if status != 200:
             raise net.NetworkError(f"KovAPI job lookup HTTP {status}")
         return data
-
-    def download(self, url: str, dest: Path) -> str:
-        return net.download(url, dest, check_head=net.sniff_mp4, timeout=180)

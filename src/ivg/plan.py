@@ -19,7 +19,6 @@ VIDEO_KEYS = COMMON_KEYS | {
     "audio",
     "first_frame",
     "last_frame",
-    "kovapi",
 }
 
 
@@ -150,12 +149,8 @@ def video_spec(raw: dict) -> dict:
     raw = _merge(raw)
     model = catalog.get_model(raw.get("model"), "video")
     allowed = set(VIDEO_KEYS)
-    if model.id != "seedance-2.5":
-        allowed -= {"kovapi"}
     unknown = sorted(set(raw) - allowed)
     if unknown:
-        if "kovapi" in unknown:
-            raise IvgError("--kovapi only works with seedance-2.5.", code="bad_param")
         raise IvgError(
             f"{model.id} has no setting {', '.join(unknown)}. Video settings: duration, resolution, aspect, audio, "
             "refs, first_frame, last_frame.",
@@ -166,11 +161,6 @@ def video_spec(raw: dict) -> dict:
         raise IvgError("A prompt is required.", code="bad_param")
     caps, _ = catalog.video_caps()
     limits = catalog.model_video_limits(model, caps)
-    kovapi = model.id == "seedance-2.5" and _bool(raw.get("kovapi", False))
-    if kovapi:
-        limits = catalog.model_video_limits(
-            catalog.Model(model.id, "video", "", "", "", [], [catalog.KOVAPI_ROUTE], {}), caps
-        )
     refs = _refs(raw)
     spec: dict = {
         "kind": "video",
@@ -180,7 +170,6 @@ def video_spec(raw: dict) -> dict:
         "refs": refs,
         "first_frame": parse_ref(raw["first_frame"], want="image", probe_media=False) if raw.get("first_frame") else None,
         "last_frame": parse_ref(raw["last_frame"], want="image", probe_media=False) if raw.get("last_frame") else None,
-        "kovapi": kovapi,
     }
     # duration
     image_count = sum(1 for r in refs if r["type"] == "image")
@@ -216,25 +205,21 @@ def video_spec(raw: dict) -> dict:
     audio = raw.get("audio")
     if audio is not None:
         audio = coerce(Param("audio", "choice", "", choices=["on", "off"]), "on" if audio is True else "off" if audio is False else audio)
-        if kovapi and audio == "off":
-            raise IvgError("KovAPI Special always has sound; drop --audio off.", code="bad_param")
-        if not limits["audio_switch"] and not kovapi:
+        if not limits["audio_switch"]:
             raise IvgError(f"{model.name} has no sound switch: leave --audio out.", code="bad_param")
     spec["audio"] = audio
     # references
     for kind in ("image", "video", "audio"):
         count = sum(1 for r in refs if r["type"] == kind)
-        cap = catalog.KOVAPI_LIMITS[kind + "s"] if kovapi else model.refs[kind]
+        cap = model.refs[kind]
         if count > cap:
             raise IvgError(
-                f"{'KovAPI Special' if kovapi else model.name} takes at most {cap} reference {kind}{'s' if cap != 1 else ''}"
+                f"{model.name} takes at most {cap} reference {kind}{'s' if cap != 1 else ''}"
                 + (f" (you gave {count})." if cap else "."),
                 code="bad_ref",
             )
     if (spec["first_frame"] or spec["last_frame"]) and refs:
         raise IvgError("Start/end frames can't be mixed with reference files: use one or the other.", code="bad_ref")
-    if kovapi and (spec["first_frame"] or spec["last_frame"]):
-        raise IvgError("KovAPI Special has no start/end frames.", code="bad_ref")
     problem = catalog.check_tags(prompt, refs)
     if problem:
         raise IvgError(problem, code="bad_prompt")
@@ -242,12 +227,6 @@ def video_spec(raw: dict) -> dict:
         problem = model.check(spec)
         if problem:
             raise IvgError(problem, code="bad_param")
-    if kovapi:
-        video_seconds = sum(r.get("seconds") or 0 for r in refs if r["type"] == "video")
-        if video_seconds > 30.5:
-            raise IvgError(f"KovAPI reference videos may total at most 30 s (now {video_seconds:.1f} s).", code="bad_ref")
-        if any(r["type"] == "video" for r in refs) and len(refs) > 30:
-            raise IvgError("With reference videos KovAPI takes at most 30 reference files in total.", code="bad_ref")
     return spec
 
 
@@ -295,7 +274,7 @@ def route_problems(spec: dict, route: Route, caps: dict) -> list[str]:
                 why.append(f"at most {rule['max']} reference {kind}s")
             if kind in ("video", "audio") and media.get(f"reference_{kind}_needs_image") and not counts["image"]:
                 why.append(f"reference {kind} needs a reference image")
-    if spec.get("audio") is not None and route.provider != "kovapi":
+    if spec.get("audio") is not None:
         switch = c.get("generate_audio") or []
         if not switch:
             why.append("no sound switch")
@@ -311,9 +290,33 @@ def route_problems(spec: dict, route: Route, caps: dict) -> list[str]:
     return why
 
 
+KOVAPI_IMAGE_ASPECTS = {
+    "seedream-5.5": {"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"},
+    "grok-imagine-image-2.0": {"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "2:1", "1:2"},
+}
+KOVAPI_IMAGE_REFS = {"seedream-5.5": 10, "grok-imagine-image-2.0": 3}
+
+
+def image_route_problems(spec: dict, route: Route) -> list[str]:
+    """Why a (backup) image route can't take this job."""
+    if route.provider != "kovapi":
+        return []
+    why = []
+    if spec.get("resolution") not in ("1K", "2K"):
+        why.append("only 1K or 2K")
+    if spec.get("size"):
+        why.append("no exact pixel size")
+    if spec.get("aspect") not in KOVAPI_IMAGE_ASPECTS.get(spec["model"], set()):
+        why.append(f"no aspect {spec.get('aspect')}")
+    cap = KOVAPI_IMAGE_REFS.get(spec["model"], 0)
+    if len(spec.get("refs") or []) > cap:
+        why.append(f"at most {cap} reference images")
+    return why
+
+
 def route_price(spec: dict, route: Route, table: dict | None = None) -> dict:
     if route.provider == "kovapi":
-        usd = pricing.kovapi_price_usd(route.call_id)
+        usd = pricing.kovapi_image_usd(route.call_id, image_usage(spec))
         zl, rate = rates.to_pln(usd, "USD")
         return {"amount": usd, "currency": "USD", "zl": round(zl, 4), "rate": rate}
     usage = {"seconds": spec["duration"], "resolution": spec["resolution"]} if spec["kind"] == "video" else image_usage(spec)
@@ -326,10 +329,9 @@ def candidate_routes(spec: dict, model: Model) -> tuple[list[dict], list[dict]]:
     """(viable routes cheapest first, skipped routes with reasons)."""
     caps, _ = catalog.video_caps() if spec["kind"] == "video" else ({}, None)
     table, _ = pricing.openpix_table()
-    routes = [catalog.KOVAPI_ROUTE] if spec.get("kovapi") else model.routes
     viable, skipped = [], []
-    for index, route in enumerate(routes):
-        why = route_problems(spec, route, caps) if spec["kind"] == "video" else []
+    for index, route in enumerate(model.routes):
+        why = route_problems(spec, route, caps) if spec["kind"] == "video" else image_route_problems(spec, route)
         if why:
             skipped.append({"route": route.id, "label": route.label, "why": why})
             continue
@@ -339,15 +341,16 @@ def candidate_routes(spec: dict, model: Model) -> tuple[list[dict], list[dict]]:
             skipped.append({"route": route.id, "label": route.label, "why": [str(error)]})
             continue
         viable.append({"route": route.id, "label": route.label, "provider": route.provider, "call_id": route.call_id,
-                       "risky": route.risky, "note": route.note, "price": price, "_order": index})
-    viable.sort(key=lambda r: (round(r["price"]["zl"], 4), r["risky"], r["_order"]))
+                       "risky": route.risky, "backup": route.backup, "note": route.note, "price": price, "_order": index})
+    # backup routes always come last: they are only offered after the main route failed
+    viable.sort(key=lambda r: (r["backup"], round(r["price"]["zl"], 4), r["risky"], r["_order"]))
     for r in viable:
         r.pop("_order", None)
     return viable, skipped
 
 
 def find_route(model: Model, route_id: str) -> Route:
-    for route in list(model.routes) + [catalog.KOVAPI_ROUTE]:
+    for route in model.routes:
         if route.id == route_id:
             return route
     raise IvgError(f"Route {route_id} is no longer in ivg.", code="route_unavailable")
@@ -360,22 +363,31 @@ def quote(spec: dict, exclude: set[str] | None = None) -> dict:
         tried = [r for r in viable if r["route"] in exclude]
         viable = [r for r in viable if r["route"] not in exclude]
         skipped += [{"route": r["route"], "label": r["label"], "why": ["already tried"]} for r in tried]
+    else:
+        # a first attempt never goes to a backup route
+        backups = [r for r in viable if r["backup"]]
+        viable = [r for r in viable if not r["backup"]]
+        if not viable:
+            skipped += [{"route": r["route"], "label": r["label"], "why": ["backup, only after the main route fails"]}
+                        for r in backups]
+        else:
+            viable += backups
     if not viable:
         lines = "; ".join(f"{s['label']}: {', '.join(s['why'])}" for s in skipped)
-        if spec.get("kovapi"):
-            raise IvgError(f"KovAPI Special can't do this job: {lines}", code="no_route", skipped=skipped)
-        if len(model.routes) == 1 and len(skipped) == 1:
+        main = [r for r in model.routes if not r.backup]
+        if len(main) == 1 and len([x for x in skipped if not x["why"][0].startswith("backup")]) == 1:
             raise IvgError(f"{model.name} can't do this: {', '.join(skipped[0]['why'])}.", code="no_route", skipped=skipped)
         raise IvgError(f"No route of {model.name} can do this job. {lines}", code="no_route", skipped=skipped)
     best = viable[0]
-    needs = spec["kind"] == "video" and best["provider"] != "kovapi" and best["price"]["zl"] > CONFIRM_ZL
+    needs = spec["kind"] == "video" and best["price"]["zl"] > CONFIRM_ZL
     return {
         "model": model.id,
         "route": {k: best[k] for k in ("route", "label", "provider", "call_id", "risky", "note")},
         "price": best["price"],
         "zl": best["price"]["zl"],
         "over_limit": needs,
-        "alternatives": [{"label": r["label"], "zl": r["price"]["zl"], "risky": r["risky"]} for r in viable[1:4]],
+        "alternatives": [{"label": r["label"], "zl": r["price"]["zl"], "risky": r["risky"], "backup": r["backup"]}
+                         for r in viable[1:4]],
         "skipped": skipped,
     }
 
@@ -386,7 +398,8 @@ def zl(value: float) -> str:
 
 def money(price: dict) -> str:
     if price["currency"] == "USD":
-        return f"${price['amount']:.2f} = {zl(price['zl'])}"
+        amount = price["amount"]
+        return f"${amount:.3f} = {zl(price['zl'])}" if amount < 0.1 else f"${amount:.2f} = {zl(price['zl'])}"
     amount = price["amount"]
     text = f"¥{amount:.3f}" if amount < 0.1 else f"¥{amount:.2f}"
     return f"{text} = {zl(price['zl'])}"

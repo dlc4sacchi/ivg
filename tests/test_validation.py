@@ -47,33 +47,27 @@ def test_tags(media_dir):
     img = str(media_dir / "face.png")
     assert "@image2" in bad({"model": "seedance-2.5", "prompt": "a @image2", "refs": [img]})
     assert catalog.convert_tags("use @image1 and @Image2", "kling") == "use image_1 and image_2"
-    assert catalog.convert_tags("use @image1 @video1 @audio2", "kovapi") == "use @Image1 @Video1 @Audio2"
+    assert catalog.convert_tags("use @image1 and @Image2", "words") == "use image 1 and image 2"
 
 
-def test_kovapi_limits(media_dir):
+def test_kovapi_is_only_a_backup(media_dir):
     img = str(media_dir / "face.png")
-    assert "only works with seedance-2.5" in bad({"model": "seedance-2.5-flash", "kovapi": True})
-    assert "720p" in bad({"model": "seedance-2.5", "kovapi": True, "resolution": "1080p"})
-    assert "aspect" in bad({"model": "seedance-2.5", "kovapi": True, "aspect": "1:1"})
-    assert "start/end" in bad({"model": "seedance-2.5", "kovapi": True, "first_frame": img})
-    assert "at most 9 reference images" in bad({"model": "seedance-2.5", "kovapi": True, "refs": [img] * 10})
-    assert "always has sound" in bad({"model": "seedance-2.5", "kovapi": True, "audio": "off"})
-    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "kovapi": True, "duration": 30, "aspect": "9:16"})
-    assert spec["kovapi"] and spec["resolution"] == "720p"
-
-
-def test_kovapi_audio_needs_image(media_dir, monkeypatch):
-    from ivg import pricing
-
-    monkeypatch.setattr(pricing, "kovapi_price_usd", lambda model="x", table=None: 1.5)
-    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "kovapi": True, "refs": [str(media_dir / "tune.mp3")]})
-    with pytest.raises(IvgError) as err:
-        plan.quote(spec)
-    assert "needs a reference image" in str(err.value)
-    spec = plan.video_spec({"model": "seedance-2.5", "prompt": "x", "kovapi": True,
-                            "refs": [str(media_dir / "face.png"), str(media_dir / "tune.mp3")]})
+    spec = plan.image_spec({"model": "seedream-5.5", "prompt": "a @image1 poster", "refs": [img], "resolution": "2K"})
     quote = plan.quote(spec)
-    assert quote["route"]["provider"] == "kovapi" and quote["over_limit"] is False
+    assert quote["route"]["provider"] == "openpix"
+    assert [a["label"] for a in quote["alternatives"] if a["backup"]] == ["KovAPI (backup)"]
+    backup = plan.quote(spec, exclude={quote["route"]["route"]})
+    assert backup["route"]["provider"] == "kovapi"
+    assert backup["price"]["currency"] == "USD" and backup["price"]["amount"] == pytest.approx(0.03 + 0.008)
+    # jobs KovAPI can't do get no backup
+    odd = plan.image_spec({"model": "seedream-5.5", "prompt": "x", "aspect": "auto", "resolution": "1.5K"})
+    with pytest.raises(IvgError) as err:
+        plan.quote(odd, exclude={quote["route"]["route"]})
+    assert err.value.code == "no_route"
+    grok = plan.image_spec({"model": "grok-imagine-image-2.0", "prompt": "x", "refs": [img] * 4})
+    with pytest.raises(IvgError):
+        plan.quote(grok, exclude={"openpix:grok-imagine-image-2.0"})
+    assert "kovapi" not in plan.VIDEO_KEYS
 
 
 def test_seedance_ref_video_length(media_dir):

@@ -18,7 +18,7 @@ It was built for one person's agent setup, so some choices are opinionated: pric
 ## Providers
 
 - **[OpenPix](https://openpix.cc)** is the main provider for every model. Prices are in OpenPix credits (1 credit = ¥1).
-- **[KovAPI](https://kovapi.com)** is opt-in only (`--kovapi`, Seedance 2.5 only): 720p, 16:9 or 9:16, up to 30 s per clip, priced per clip in USD. KovAPI has no upload endpoint, so local reference videos and audio are shared through short-lived Google Drive links (uploaded with the `gws` Google Workspace CLI, byte-checked, deleted after the job).
+- **[KovAPI](https://kovapi.com)** is only a backup for Seedream 5.5 and Grok Imagine Image 2.0, at about twice the price. When OpenPix fails one of those jobs, ivg offers the KovAPI price and runs it only after `ivg confirm`. KovAPI prices are in USD.
 
 ## Install
 
@@ -33,8 +33,7 @@ Keys live in `~/.config/ivg/` (directory 700, files 600) and never in the repo:
 |---|---|
 | `openpix-key-<hostname>` or `openpix-key` | OpenPix API key (or env `IVG_OPENPIX_KEY`) |
 | `openpix-account.json` | `{"username": ..., "password": ...}`, only for `ivg balance` |
-| `kovapi-key` | KovAPI key, only for `--kovapi` (or env `IVG_KOVAPI_KEY`) |
-| `gws-command` | Name of the `gws` command for Drive links (default `gws`, or env `IVG_GWS_COMMAND`) |
+| `kovapi-key` | KovAPI key, optional, for the Seedream / Grok image backup (or env `IVG_KOVAPI_KEY`) |
 
 Then start the worker and save the first price baseline:
 
