@@ -1,9 +1,8 @@
 """Job lifecycle: create, submit once, check, download, receipt.
 
 Every paid request is sent at most once. When the outcome of a send is
-unclear the job becomes `unknown` and is never resent automatically. When a
-line refuses or fails a job, ivg offers the next cheapest line and waits for
-`ivg confirm`.
+unclear the job becomes `unknown` and is never resent automatically. Only a clearly uncharged
+OpenPix image failure can automatically switch to KovAPI within the limit.
 """
 
 from __future__ import annotations
@@ -12,13 +11,14 @@ import base64
 import datetime as dt
 import hashlib
 import json
+import math
 import time
 import uuid
 from pathlib import Path
 
 from ivg import catalog, media, net, plan, store
 from ivg.openpix import OpenPix, Rejected, Uncertain
-from ivg.paths import IvgError, default_output_dir
+from ivg.paths import IvgError, default_output_dir, has_kovapi_key
 
 MAX_INFLIGHT = {("openpix", "video"): 4, ("openpix", "image"): 6, ("kovapi", "image"): 4}
 VIDEO_RUNNING_LIMIT = 6 * 3600
@@ -114,9 +114,7 @@ def confirm(job_id: str, note: str | None = None) -> list[dict]:
         attention = job.get("attention") or {}
         if attention.get("reason") == "fallback":
             nxt = attention["next"]
-            job["route"] = nxt["route"]
-            job["price"] = nxt["price"]
-            job["remote"] = {}
+            _switch_route(job, nxt)
             _event(job, f"confirmed switch to {nxt['route']['label']} {plan.money(nxt['price'])}")
         else:
             _event(job, "confirmed")
@@ -293,10 +291,42 @@ def _refused(job: dict, error: Rejected) -> dict:
         _event(job, f"{label} is busy (429), will try again")
         store.save(job)
         return job
-    return _line_failed(job, f"{label} refused the job before starting it, nothing was charged: {error.message}")
+    return _line_failed(job, f"{label} refused the job before starting it, nothing was charged: {error.message}", uncharged=True)
 
 
-def _line_failed(job: dict, reason: str) -> dict:
+def _switch_route(job: dict, nxt: dict) -> None:
+    job.update(route=nxt["route"], price=nxt["price"], remote={}, next_check=0)
+
+
+def _auto_backup(job: dict, nxt: dict) -> bool:
+    if (job["kind"] != "image" or job["route"]["provider"] != "openpix"
+            or job.get("remote", {}).get("timed_out")
+            or nxt["route"]["provider"] != "kovapi" or not has_kovapi_key()):
+        return False
+
+    # Serialize the price check and reservation across the worker and CLI.
+    with store.global_lock("backup"):
+        total = nxt["price"]["zl"]
+        if job.get("batch"):
+            try:
+                batch = store.get_batch(job["batch"])
+            except IvgError:
+                return False  # batch creation has not finished
+            jobs = store.find(batch=job["batch"], limit=0)
+            if set(batch["jobs"]) != {j["id"] for j in jobs}:
+                return False
+            total = math.fsum(total if j["id"] == job["id"] else j["price"]["zl"] for j in jobs)
+        if not 0 <= total <= plan.CONFIRM_ZL:
+            return False
+        _switch_route(job, nxt)
+        job["state"] = "queued"
+        job["approval"] = {"how": "automatic KovAPI backup", "total_zl": total, "at": _now()}
+        _event(job, f"automatic switch to KovAPI at {plan.money(job['price'])}")
+        store.save(job)
+        return True
+
+
+def _line_failed(job: dict, reason: str, *, uncharged: bool = False) -> dict:
     model = catalog.MODELS[job["spec"]["model"]]
     job.setdefault("tried", []).append(job["route"]["route"])
     _event(job, reason)
@@ -306,6 +336,8 @@ def _line_failed(job: dict, reason: str) -> dict:
         except IvgError:
             nxt = None
         if nxt:
+            if uncharged and _auto_backup(job, nxt):
+                return job
             job["state"] = "needs_confirmation"
             job["attention"] = {
                 "reason": "fallback",
@@ -539,7 +571,7 @@ def _receipt_reason(receipt: dict) -> str:
 
 
 def build_kovapi_image_request(job: dict) -> dict:
-    """KovAPI image job (Seedream 5.5 or Grok Imagine Image 2.0), used only as a confirmed backup."""
+    """KovAPI image job (Seedream 5.5 or Grok Imagine Image 2.0), used only as a backup."""
     spec = job["spec"]
     body = {
         "model": job["route"]["call_id"],
@@ -634,7 +666,9 @@ def _poll_image(job: dict) -> dict:
         message = error.get("message") if isinstance(error, dict) else error
         billing = (task.get("billing") or {}).get("status")
         charge = " (not charged)" if billing == "not_charged" else f" (billing: {billing})" if billing else ""
-        return _line_failed(job, f"{job['route']['label']}: {status}: {message or 'no reason given'}{charge}")
+        reason = f"{job['route']['label']}: {status}: {message or 'no reason given'}{charge}"
+        return _line_failed(job, reason, uncharged=billing in ("not_charged", "refunded")
+                            and status not in ("cancelled", "canceled"))
     delay = task.get("poll_after_ms", 3000)
     job["next_check"] = _now() + (min(30, max(1, delay / 1000)) if isinstance(delay, (int, float)) else 3)
     store.save(job)

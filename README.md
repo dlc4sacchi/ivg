@@ -9,7 +9,7 @@ It was built for one person's agent setup, so some choices are opinionated: pric
 - **One interface, many models.** Images: Nano Banana 3, GPT Image 2.6 (Sunburst, Flare), Grok Imagine Image, Seedream 5.5, Midjourney v8.2. Videos: MiniMax H3, Gemini Omni Flash, Kling 4.0 and 4.0 Flash, Seedance 2.5 and 2.5 Flash, Grok Imagine Video, HappyWan. `ivg models` lists them and `ivg models MODEL` shows every setting and limit.
 - **Cheapest working route.** Seedance has several provider lines with different prices and limits. ivg drops the lines that can't do the job (length, resolution, reference count, frames, audio) and picks the cheapest. Stable lines win ties.
 - **Live prices.** Read from the providers' public price lists and converted at the day's NBP exchange rate. `ivg price ...` quotes one job, `ivg price --batch file.json` a batch, `ivg prices` the whole rate card.
-- **Spending guard.** A video quoted over 3 zł waits for `ivg confirm`, unless the user already approved it in chat (`--approved-in-chat "<their words>"`, recorded in the receipt). If a line fails, ivg never switches to another one by itself: the job asks for confirmation with the next line's price.
+- **Spending guard.** A video quoted over 3 zł waits for `ivg confirm`, unless the user already approved it in chat (`--approved-in-chat "<their words>"`, recorded in the receipt). Switching video lines still requires confirmation.
 - **Never pays twice.** Paid requests are sent once. If the outcome is unclear, the job becomes `unknown` and is not resent. A job that only runs past its time limit is still checked for 24 hours and saved if it finishes.
 - **Hidden plumbing.** Local reference images, videos and audio are uploaded automatically. Prompts cite them as `@image1`, `@video1`, `@audio1`, and ivg converts the tags for each model.
 - **Checked results.** Each output gets a `*.receipt.json`, an ffprobe check against what was asked (length, size, aspect, sound) and, for videos, a frame grid.
@@ -18,7 +18,7 @@ It was built for one person's agent setup, so some choices are opinionated: pric
 ## Providers
 
 - **[OpenPix](https://openpix.cc)** is the main provider for every model. Prices are in OpenPix credits (1 credit = ¥1).
-- **[KovAPI](https://kovapi.com)** is only a backup for Seedream 5.5 and Grok Imagine Image 2.0, at about twice the price. When OpenPix fails one of those jobs, ivg offers the KovAPI price and runs it only after `ivg confirm`. KovAPI prices are in USD.
+- **[KovAPI](https://kovapi.com)** is only a backup for Seedream 5.5 and Grok Imagine Image 2.0, at about twice the price. With a configured key, ivg switches automatically after a clear rejection or an uncharged or refunded failure. If the revised job or batch total exceeds 3 zł, it waits for `ivg confirm`. Uncertain submissions are never retried automatically. KovAPI prices are in USD.
 
 ## Install
 

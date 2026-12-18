@@ -54,7 +54,7 @@ class Route:
     note: str = ""
     max_refs_total: int | None = None
     min_ref_video_pixels: int | None = None
-    backup: bool = False  # used only after the main route failed, and only after `ivg confirm`
+    backup: bool = False  # used only after the main route failed
 
     @property
     def id(self) -> str:
@@ -126,7 +126,7 @@ def _check_mj(spec: dict) -> str | None:
 
 
 # KovAPI is only a backup for these two models (decided 2026-12-18): when OpenPix fails the job,
-# the agent is offered the KovAPI price and must `ivg confirm` it. Prices: kovapi.com docs, 2026-12-18.
+# the engine checks billing and the spending limit before switching. Prices: kovapi.com docs, 2026-12-18.
 KOVAPI_SEEDREAM = Route("seedream-5.5", "KovAPI (backup)", provider="kovapi", backup=True,
                         note="1K or 2K, fixed aspect ratios")
 KOVAPI_GROK = Route("grok-imagine-image-2.0", "KovAPI (backup)", provider="kovapi", backup=True,

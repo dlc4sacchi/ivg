@@ -122,8 +122,8 @@ def _quote_text(q: dict) -> str:
         if main:
             lines.append("  next cheapest: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in main))
         if backup:
-            lines.append("  if it fails, ivg offers: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in backup)
-                         + " (needs `ivg confirm`)")
+            lines.append("  after an uncharged failure: " + ", ".join(f"{a['label']} {plan.zl(a['zl'])}" for a in backup)
+                         + " (automatic with key up to 3 zł per job or batch)")
     for s in q["skipped"]:
         lines.append(f"  not {s['route']}: {', '.join(s['why'])}")
     return "\n".join(lines)
@@ -306,7 +306,7 @@ def _model_detail_text(d: dict) -> str:
                          + (", sound switch" if r["sound_switch"] else "") + (f". {r['note']}" if r["note"] else ""))
     if d.get("backup"):
         b = d["backup"]
-        lines.append(f"  backup: {b['line']} {b['price']} ({b['note']}); only offered after OpenPix fails, runs after `ivg confirm`.")
+        lines.append(f"  backup: {b['line']} {b['price']} ({b['note']}); automatic with key after an uncharged OpenPix failure up to 3 zł per job or batch.")
     if d["kind"] == "image" and d["id"] != "mj-v8.2":
         lines.append("  model settings not listed as flags go in --param key=value")
     if d["id"] == "mj-v8.2":
@@ -330,7 +330,7 @@ def cmd_prices(args, out: Out) -> int:
                 except IvgError as error:
                     price = str(error)
                 rows.append({"model": model.id, "kind": "image", "route": route.label, "backup": True,
-                             "price": [price + ", only after OpenPix fails and `ivg confirm`"]})
+                             "price": [price + ", automatic with key after an uncharged OpenPix failure up to 3 zł per job or batch"]})
         else:
             for route in model.routes:
                 rows.append({"model": model.id, "kind": "video", "route": route.label, "stable": not route.risky,

@@ -1,4 +1,4 @@
-"""KovAPI client. Used only as a confirmed backup for Seedream 5.5 and Grok Imagine Image 2.0."""
+"""KovAPI client. Used only as a backup for Seedream 5.5 and Grok Imagine Image 2.0."""
 
 from __future__ import annotations
 

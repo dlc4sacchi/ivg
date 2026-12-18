@@ -204,7 +204,12 @@ def test_kovapi_image_body(media_dir):
     assert len(body["images"]) == 2 and body["images"][0].startswith("data:image/png;base64,")
 
 
-def test_openpix_failure_offers_kovapi_then_runs_after_confirm(fake, monkeypatch, media_dir, tmp_path):
+@pytest.mark.parametrize("automatic", [True, False])
+def test_openpix_rejection_switches_to_kovapi(fake, monkeypatch, media_dir, tmp_path, automatic):
+    monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
+    if not automatic:
+        monkeypatch.setattr(plan, "CONFIRM_ZL", 0.01)
+
     def refuse(self, body, edit):
         FakeOpenPix.calls.append(("image_submit", body, edit))
         raise Rejected(422, "upstream_error request_rejected", "upstream_error")
@@ -234,9 +239,13 @@ def test_openpix_failure_offers_kovapi_then_runs_after_confirm(fake, monkeypatch
     spec = plan.image_spec({"model": "seedream-5.5", "prompt": "a poster", "resolution": "2K", "out": str(tmp_path)})
     job = engine.create_job(spec)
     job = engine.step(job["id"], force=True)
-    assert job["state"] == "needs_confirmation" and job["attention"]["reason"] == "fallback"
-    assert "KovAPI" in job["attention"]["message"] and not FakeKov.sent
-    engine.confirm(job["id"], "ok use kovapi")
+    assert not FakeKov.sent
+    if automatic:
+        assert job["state"] == "queued" and job["remote"] == {}
+    else:
+        assert job["state"] == "needs_confirmation" and job["attention"]["reason"] == "fallback"
+        assert "KovAPI" in job["attention"]["message"]
+        engine.confirm(job["id"], "ok use kovapi")
     job = run(job["id"])
     assert job["state"] == "done", job.get("error")
     assert job["route"]["provider"] == "kovapi" and len(FakeKov.sent) == 1
@@ -332,3 +341,49 @@ def test_failing_download_retries_then_fails(fake, monkeypatch):
     monkeypatch.setattr(engine, "_now", lambda: start + engine.DOWNLOAD_GIVE_UP + 1)
     job = engine.step(job["id"], force=True)
     assert job["state"] == "failed" and "was paid" in job["error"]
+
+@pytest.mark.parametrize("billing,expected", [
+    ("not_charged", "queued"), ("refunded", "queued"),
+    ("charged", "needs_confirmation"), (None, "needs_confirmation"),
+])
+def test_grok_backup_billing(fake, monkeypatch, billing, expected):
+    monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
+    monkeypatch.setattr(fake, "image_task", lambda self, task: {"status": "failed", "billing": {"status": billing}})
+    job = engine.create_job(plan.image_spec({"model": "grok-imagine-image-2.0", "prompt": "teapot"}))
+    assert engine.step(job["id"], force=True)["state"] == "running"
+    result = engine.step(job["id"], force=True)
+    assert result["state"] == expected
+    if expected == "queued":
+        assert result["route"]["provider"] == "kovapi"
+        assert result["remote"] == {}
+        assert result["next_check"] == 0
+
+
+def test_backup_batch_reserves_revised_prices(monkeypatch):
+    monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
+    spec = plan.image_spec({"model": "seedream-5.5", "prompt": "teapot"})
+    first, second = [engine.create_job(spec, batch="b-example") for _ in range(2)]
+    store.insert_batch({"id": "b-example", "jobs": [first["id"], second["id"]]})
+    second["price"]["zl"] = 1.0
+    store.save(second)
+    nxt = plan.quote(spec, exclude={first["route"]["route"]})
+    nxt["price"]["zl"] = 2.0
+    assert engine._auto_backup(first, nxt)
+    assert store.get(first["id"])["approval"]["total_zl"] == 3.0
+    nxt["price"]["zl"] = 1.0001
+    assert not engine._auto_backup(second, nxt)
+
+
+def test_backup_requires_key_and_respects_single_limit(monkeypatch):
+    spec = plan.image_spec({"model": "seedream-5.5", "prompt": "teapot"})
+    job = engine.create_job(spec)
+    nxt = plan.quote(spec, exclude={job["route"]["route"]})
+    assert not engine._auto_backup(job, nxt)
+    monkeypatch.setenv("IVG_KOVAPI_KEY", "fake")
+    nxt["price"]["zl"] = 3.0001
+    assert not engine._auto_backup(job, nxt)
+    nxt["price"]["zl"] = 3.0
+    job["remote"]["timed_out"] = True
+    assert not engine._auto_backup(job, nxt)
+    job["remote"].clear()
+    assert engine._auto_backup(job, nxt)
