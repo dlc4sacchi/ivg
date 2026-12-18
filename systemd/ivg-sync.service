@@ -1,0 +1,9 @@
+[Unit]
+Description=ivg daily check: compare OpenPix prices and lines with the baseline, add a Todoist task on major changes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/ivg sync --check --todoist

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the ivg daily price and line check
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

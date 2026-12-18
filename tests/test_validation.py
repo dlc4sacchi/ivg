@@ -101,3 +101,21 @@ def test_image_validation(media_dir):
 def test_unknown_model():
     assert "Unknown video model" in bad({"model": "sora"})
     assert "is an image model" in bad({"model": "nano-banana-3"})
+
+
+def test_sync_task_not_repeated(monkeypatch):
+    from ivg import sync
+
+    report = {"major": ["seedance-2.5 Line E: missing"]}
+    calls = []
+
+    class Done:
+        returncode = 0
+        stdout = stderr = ""
+
+    monkeypatch.setattr(sync.subprocess, "run", lambda *a, **k: calls.append(a) or Done())
+    assert not sync.already_reported(report)
+    assert sync.todoist_task(report) == "task added, due today"
+    assert sync.already_reported(report)
+    assert not sync.already_reported({"major": ["something else"]})
+    assert len(calls) == 1

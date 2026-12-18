@@ -640,7 +640,10 @@ def cmd_sync(args, out: Out) -> int:
 
     report = sync.check(accept=args.accept)
     if args.todoist and report["major"]:
-        report["todoist"] = sync.todoist_task(report)
+        if sync.already_reported(report):
+            report["todoist"] = "same changes as the last task, not added again"
+        else:
+            report["todoist"] = sync.todoist_task(report)
     out.emit(report, sync.report_text(report))
     return 0
 

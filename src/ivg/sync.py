@@ -134,6 +134,23 @@ def report_text(report: dict) -> str:
     return "\n".join(lines)
 
 
+def _reported_path() -> Path:
+    return data_dir() / "sync-reported.json"
+
+
+def already_reported(report: dict) -> bool:
+    """True if this exact set of major changes already became a task (so a daily run stays quiet)."""
+    path = _reported_path()
+    try:
+        return sorted(json.loads(path.read_text()).get("major", [])) == sorted(report["major"])
+    except (OSError, ValueError):
+        return False
+
+
+def mark_reported(report: dict) -> None:
+    _reported_path().write_text(json.dumps({"major": sorted(report["major"]), "at": dt.datetime.now().isoformat(timespec="seconds")}))
+
+
 def todoist_task(report: dict) -> str:
     td = shutil.which("td") or str(Path.home() / ".local" / "bin" / "td")
     title = "ivg: OpenPix prices or lines changed, review the routes"
@@ -146,4 +163,5 @@ def todoist_task(report: dict) -> str:
         return f"could not add task: {error}"
     if proc.returncode != 0:
         return f"could not add task: {(proc.stderr or proc.stdout).strip()[:200]}"
+    mark_reported(report)
     return "task added, due today"

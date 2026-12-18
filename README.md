@@ -64,6 +64,13 @@ Results go to `--out` or `~/ivg-output/YYYY-MM-DD/` and are never deleted automa
 
 `ivg sync --check` compares live prices and lines with the last accepted baseline. A major change is a price move over 30%, a line that is gone or unreachable, or a new Seedance line. With `--todoist` a major change becomes a Todoist task due today (needs the `td` CLI). `ivg sync --accept` takes the current state as the new baseline. New lines are never used until they are added by hand in `src/ivg/catalog.py`.
 
+The same set of changes only becomes a task once, so a daily run stays quiet until something new happens. To run it every morning at 09:00 (on one machine only, to avoid duplicate tasks):
+
+```bash
+cp systemd/ivg-sync.service systemd/ivg-sync.timer ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now ivg-sync.timer
+```
+
 ## Data
 
 - `~/.local/share/ivg/`: `jobs.db` (SQLite job list), `cache/` (prices, line limits, exchange rates), `locks/`, `sync-baseline.json`.
